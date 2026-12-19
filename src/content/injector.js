@@ -1,0 +1,171 @@
+/**
+ * ISOLATED World Content Script — Main Injector
+ *
+ * Resolves the active AI platform adapter (ChatGPT, Claude, Gemini, Grok),
+ * mounts Shadow DOM UI components, and streams captured chats into IndexedDB
+ * + the MiniSearch full-text index.
+ */
+
+import { resolveAdapterByHost } from '../adapters/registry.ts';
+import { indexChat } from '../db/search-index.js';
+import { upsertChat, syncMetadataBridge } from '../db/db.js';
+import { SidebarUI } from './ui/sidebar.js';
+import { SearchModal } from './ui/search-modal.js';
+import { PromptMenu } from './ui/prompt-menu.js';
+import { ExportButton } from './ui/export-btn.js';
+import shadowCSS from '../styles/shadow.css?inline';
+
+const adapter = resolveAdapterByHost(window.location.hostname);
+
+if (!adapter) {
+  console.log('[AI Toolbox] Unsupported host, aborting injection:', window.location.hostname);
+} else {
+  init(adapter);
+}
+
+async function init(activeAdapter) {
+  const platform = activeAdapter.id;
+  console.log(`[AI Toolbox] Initializing on ${activeAdapter.displayName} (${platform})`);
+
+  // Avoid double-injection on SPA navigations
+  if (document.getElementById('ai-toolbox-root')) {
+    console.log('[AI Toolbox] Already injected, skipping.');
+    return;
+  }
+
+  const sidebar = await waitForSidebar(activeAdapter, 10000);
+  if (sidebar) {
+    console.log('[AI Toolbox] Sidebar found:', sidebar.tagName, (sidebar.className || '').toString().slice(0, 60));
+  } else {
+    console.warn('[AI Toolbox] No sidebar found — injecting as floating panel');
+  }
+
+  const { host, shadowRoot } = createShadowHost(Boolean(sidebar));
+
+  if (sidebar) {
+    sidebar.insertBefore(host, sidebar.firstChild);
+  } else {
+    host.style.cssText = `
+      position: fixed;
+      bottom: 80px;
+      left: 16px;
+      width: 240px;
+      z-index: 999999;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+      border-radius: 12px;
+      overflow: hidden;
+    `;
+    document.body.appendChild(host);
+  }
+
+  const style = document.createElement('style');
+  style.textContent = shadowCSS;
+  shadowRoot.appendChild(style);
+
+  renderSidebarContainer(shadowRoot);
+
+  // Initialize UI components
+  const sidebarUI = new SidebarUI(shadowRoot, platform);
+  const searchModal = new SearchModal(shadowRoot);
+  const promptMenu = new PromptMenu(shadowRoot, platform);
+  const exportBtn = new ExportButton(shadowRoot, platform);
+
+  void searchModal;
+  void promptMenu;
+  void exportBtn;
+
+  await sidebarUI.render();
+  // Immediately mirror existing IndexedDB chats (e.g. after reinstall) to popup/storage.local
+  void syncMetadataBridge();
+  console.log(`[AI Toolbox] UI rendered on ${activeAdapter.displayName}`);
+
+  // Serialized queue for captured chat data from main-world.js & adapter DOM hooks
+  let indexQueue = Promise.resolve();
+  let sidebarRenderTimer = null;
+  const scheduleSidebarRender = () => {
+    if (sidebarRenderTimer) return;
+    sidebarRenderTimer = setTimeout(() => {
+      sidebarRenderTimer = null;
+      void sidebarUI.render();
+    }, 500);
+  };
+
+  const enqueueChat = (chat) => {
+    if (!chat?.id) return;
+    indexQueue = indexQueue.then(async () => {
+      try {
+        await upsertChat(chat);
+        await indexChat(chat);
+        scheduleSidebarRender();
+      } catch (err) {
+        console.warn('[AI Toolbox] Indexing error:', err);
+      }
+    });
+  };
+
+  window.addEventListener('at_chat_captured', (e) => {
+    enqueueChat(e.detail);
+  });
+
+  // Signal MAIN world interceptor to flush any chats captured before document_idle
+  window.dispatchEvent(new CustomEvent('at_injector_ready'));
+
+  // Re-attach sidebar if SPA rerenders replace the DOM node
+  const sidebarObserver = new MutationObserver(async () => {
+    if (!document.contains(host)) {
+      const nextSidebar = await waitForSidebar(activeAdapter, 3000);
+      if (nextSidebar) {
+        nextSidebar.insertBefore(host, nextSidebar.firstChild);
+        await sidebarUI.render();
+      }
+    }
+  });
+  sidebarObserver.observe(document.body, { childList: true, subtree: true });
+
+  // Delegate SPA navigation and draggable chat hooks to the active adapter
+  activeAdapter.watchNavigation(() => {
+    setTimeout(() => sidebarUI.render(), 400);
+  });
+
+  activeAdapter.enableDraggableChats((chat) => {
+    enqueueChat(chat);
+  });
+}
+
+function createShadowHost(inSidebar = true) {
+  const host = document.createElement('div');
+  host.id = 'ai-toolbox-root';
+  if (inSidebar) {
+    host.style.cssText = 'display:block; width:100%; position:relative; z-index:10;';
+  }
+  const shadowRoot = host.attachShadow({ mode: 'open' });
+  return { host, shadowRoot };
+}
+
+function renderSidebarContainer(shadowRoot) {
+  const container = document.createElement('div');
+  container.id = 'at-sidebar';
+  container.className = 'at-sidebar';
+  shadowRoot.appendChild(container);
+}
+
+function waitForSidebar(activeAdapter, timeout = 5000) {
+  return new Promise((resolve) => {
+    const found = activeAdapter.findSidebar();
+    if (found) return resolve(found);
+
+    const observer = new MutationObserver(() => {
+      const el = activeAdapter.findSidebar();
+      if (el) {
+        observer.disconnect();
+        resolve(el);
+      }
+    });
+
+    observer.observe(document.body, { childList: true, subtree: true });
+    setTimeout(() => {
+      observer.disconnect();
+      resolve(null);
+    }, timeout);
+  });
+}
