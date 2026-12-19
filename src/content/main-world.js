@@ -7,6 +7,16 @@
  */
 
 (function patchFetch() {
+  // Only wrap window.fetch on hosts with active API interceptors (avoids blaming
+  // our stack frame for third-party CSP ad-pixel errors on Grok/Gemini).
+  const host = window.location.hostname;
+  const shouldPatch =
+    host === 'chatgpt.com' ||
+    host.endsWith('.chatgpt.com') ||
+    host === 'claude.ai' ||
+    host.endsWith('.claude.ai');
+  if (!shouldPatch) return;
+
   const originalFetch = window.fetch;
   let authToken = null;
   let hasStartedSync = false;

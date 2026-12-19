@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Toolbox</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script type="module" crossorigin src="/popup/popup.js"></script>
   <link rel="stylesheet" crossorigin href="/popup.css">
 </head>
@@ -14,7 +12,10 @@
     <!-- Header -->
     <header class="popup-header">
       <div class="popup-logo">
-        <span class="popup-logo-icon">🧰</span>
+        <span class="popup-logo-dots" aria-hidden="true">
+          <span class="dot-terracotta"></span>
+          <span class="dot-sage"></span>
+        </span>
         <span class="popup-logo-text">AI Toolbox</span>
       </div>
       <div class="popup-tier" id="popup-tier">Free</div>
@@ -143,7 +144,9 @@
 
     <!-- Footer -->
     <footer class="popup-footer">
-      <span>AI Toolbox v1.0</span>
+      <span style="display:inline-flex;align-items:center;gap:5px;color:#94b38c;font-family:ui-monospace,monospace;font-size:9.5px;letter-spacing:0.06em;">
+        <span class="dot-sage" style="width:5px;height:5px;"></span>LOCAL
+      </span>
       <a href="https://chatgpt.com" target="_blank" class="footer-link">GPT</a>
       <a href="https://claude.ai" target="_blank" class="footer-link">Claude</a>
       <a href="https://gemini.google.com" target="_blank" class="footer-link">Gemini</a>

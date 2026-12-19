@@ -43,8 +43,8 @@ export class ExportButton {
     btn.className = 'at-export-btn';
     btn.id = 'at-export-btn';
     btn.type = 'button';
-    btn.style.cssText = 'box-shadow:0 8px 24px rgba(0,0,0,0.45);';
-    btn.innerHTML = `<span>⬇️</span> Export / Carry`;
+    btn.style.cssText = 'box-shadow:0 8px 24px rgba(0,0,0,0.45);font-family:ui-monospace,SFMono-Regular,monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;padding:7px 12px;border-radius:8px;background:#242421;border:1px solid #3f3f3a;color:#f3f1ec;';
+    btn.innerHTML = `<span style="width:6px;height:6px;border-radius:50%;background:#6b8464;display:inline-block;"></span> Export · Carry`;
 
     btn.addEventListener('click', (e) => {
       e.stopPropagation();

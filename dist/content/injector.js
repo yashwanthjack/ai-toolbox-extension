@@ -296,10 +296,11 @@
 	//#region src/adapters/gemini.ts
 	var meta$1 = PLATFORM_META.gemini;
 	var SIDEBAR_SELECTORS$1 = [
-		"bard-sidenav",
 		"side-navigation-content",
+		".overflow-container",
 		"nav[aria-label*=\"conversation\" i]",
 		"nav[aria-label*=\"chat\" i]",
+		"bard-sidenav",
 		"aside"
 	];
 	var COMPOSER_SELECTORS$1 = [
@@ -7261,7 +7262,7 @@
 	}
 	//#endregion
 	//#region src/styles/shadow.css?inline
-	var shadow_default = "/**\n * Shadow CSS — Injected into Shadow DOM\n */\n\n:host {\n  all: initial;\n  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;\n  color-scheme: dark light;\n}\n\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n  margin: 0;\n  padding: 0;\n}\n\n/* ─── Sandcastle Theme Tokens ───────────────────────────────────────── */\n:host {\n  --at-bg: #1c1a18;\n  --at-bg-2: #25221f;\n  --at-surface: #302d29;\n  --at-surface-2: #3a3631;\n  --at-border: #3f3a35;\n  --at-border-hover: #544e47;\n\n  --at-accent: #df6b4b;\n  --at-accent-hover: #eb7c5e;\n  --at-accent-glow: rgba(223, 107, 75, 0.25);\n\n  --at-text: #f3efe9;\n  --at-text-muted: #b0a9a0;\n  --at-text-faint: #857e75;\n\n  --at-success: #34d399;\n  --at-warning: #fbbf24;\n  --at-danger: #f87171;\n\n  --at-radius-sm: 6px;\n  --at-radius: 10px;\n  --at-radius-lg: 16px;\n  --at-radius-xl: 20px;\n\n  --at-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);\n  --at-shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);\n  --at-shadow-accent: 0 0 24px var(--at-accent-glow);\n\n  --at-transition: 0.18s cubic-bezier(0.4, 0, 0.2, 1);\n  --at-sidebar-width: 240px;\n}\n\n/* ─── Scrollbars ─────────────────────────────────────────────────────── */\n::-webkit-scrollbar {\n  width: 4px;\n  height: 4px;\n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n::-webkit-scrollbar-thumb {\n  background: var(--at-border-hover);\n  border-radius: 2px;\n}\n\n::-webkit-scrollbar-thumb:hover {\n  background: var(--at-text-faint);\n}\n\n/* ─── Sidebar ─────────────────────────────────────────────────────────── */\n.at-sidebar {\n  width: 100%;\n  max-width: var(--at-sidebar-width);\n  background: var(--at-bg-2);\n  border-bottom: 1px solid var(--at-border);\n  padding: 8px 0 4px;\n  overflow: hidden;\n  position: relative;\n  z-index: 20;\n  pointer-events: auto;\n}\n\n.at-sidebar-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 6px 12px;\n  margin-bottom: 4px;\n}\n\n.at-sidebar-title {\n  font-size: 10px;\n  font-weight: 600;\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n  color: var(--at-text-faint);\n}\n\n.at-icon-btn {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 22px;\n  height: 22px;\n  border: none;\n  background: transparent;\n  border-radius: var(--at-radius-sm);\n  color: var(--at-text-muted);\n  cursor: pointer;\n  transition: background var(--at-transition), color var(--at-transition);\n}\n\n.at-icon-btn:hover {\n  background: var(--at-surface);\n  color: var(--at-text);\n}\n\n.at-icon-btn svg {\n  width: 14px;\n  height: 14px;\n  flex-shrink: 0;\n}\n\n/* ─── Folder List ─────────────────────────────────────────────────────── */\n.at-folder-list {\n  list-style: none;\n  padding: 0 6px;\n  display: flex;\n  flex-direction: column;\n  gap: 1px;\n}\n\n.at-folder-item {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  padding: 5px 6px;\n  border-radius: var(--at-radius-sm);\n  cursor: pointer;\n  transition: background var(--at-transition);\n  user-select: none;\n  position: relative;\n}\n\n.at-folder-item:hover {\n  background: var(--at-surface);\n}\n\n.at-folder-item.at-active {\n  background: var(--at-surface-2);\n}\n\n.at-folder-item.at-drag-over {\n  background: var(--at-accent-glow);\n  outline: 1px dashed var(--at-accent);\n}\n\n.at-folder-icon {\n  font-size: 13px;\n  flex-shrink: 0;\n}\n\n.at-folder-name {\n  flex: 1;\n  font-size: 13px;\n  color: var(--at-text);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.at-folder-actions {\n  display: none;\n  gap: 2px;\n  position: absolute;\n  right: 4px;\n}\n\n.at-folder-item:hover .at-folder-actions {\n  display: flex;\n}\n\n/* ─── Pinned Chats ───────────────────────────────────────────────────── */\n.at-pinned-section {\n  padding: 0 6px 4px;\n}\n\n.at-pinned-chat {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  padding: 4px 6px;\n  border-radius: var(--at-radius-sm);\n  cursor: pointer;\n  text-decoration: none;\n  transition: background var(--at-transition);\n}\n\n.at-pinned-chat:hover {\n  background: var(--at-surface);\n}\n\n.at-pinned-chat-icon {\n  font-size: 11px;\n  flex-shrink: 0;\n}\n\n.at-pinned-chat-title {\n  font-size: 12px;\n  color: var(--at-text-muted);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n/* ─── Search Modal Overlay ───────────────────────────────────────────── */\n.at-search-overlay {\n  position: fixed !important;\n  inset: 0 !important;\n  width: 100vw !important;\n  height: 100vh !important;\n  display: flex !important;\n  align-items: flex-start !important;\n  justify-content: center !important;\n  padding-top: 15vh !important;\n  z-index: 2147483647 !important;\n  background: rgba(20, 18, 16, 0.75) !important;\n  backdrop-filter: blur(4px) !important;\n  -webkit-backdrop-filter: blur(4px) !important;\n  animation: at-overlay-in var(--at-transition) ease;\n}\n\n@keyframes at-overlay-in {\n  from {\n    opacity: 0;\n  }\n\n  to {\n    opacity: 1;\n  }\n}\n\n.at-search-modal {\n  width: 650px !important;\n  max-width: 90vw !important;\n  max-height: 70vh;\n  background: var(--at-bg-2);\n  border: 1px solid var(--at-border);\n  border-radius: 12px !important;\n  box-shadow: var(--at-shadow-lg), var(--at-shadow-accent);\n  overflow: hidden;\n  display: flex;\n  flex-direction: column;\n  animation: at-modal-in 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);\n}\n\n@keyframes at-modal-in {\n  from {\n    opacity: 0;\n    transform: translateY(-20px) scale(0.97);\n  }\n\n  to {\n    opacity: 1;\n    transform: translateY(0) scale(1);\n  }\n}\n\n.at-search-header {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 14px 16px;\n  border-bottom: 1px solid var(--at-border);\n}\n\n.at-search-input {\n  flex: 1;\n  background: transparent;\n  border: none;\n  outline: none;\n  font-size: 18px !important;\n  font-family: inherit;\n  color: var(--at-text);\n}\n\n.at-search-input::placeholder {\n  color: var(--at-text-faint);\n}\n\n.at-search-close {\n  background: transparent;\n  border: none;\n  color: var(--at-text-muted);\n  cursor: pointer;\n  font-size: 16px;\n}\n\n.at-search-close:hover {\n  color: var(--at-text);\n}\n\n.at-platform-pills {\n  display: flex;\n  gap: 12px;\n  padding: 8px 16px;\n  border-bottom: 1px solid var(--at-border);\n  font-size: 12px;\n  background: var(--at-bg);\n}\n\n.at-pill {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  color: var(--at-text-muted);\n}\n\n.at-search-results {\n  flex: 1;\n  overflow-y: auto;\n  padding: 8px;\n}\n\n.at-search-platform-group {\n  margin-bottom: 8px;\n}\n\n.at-search-platform-label {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  padding: 4px 8px;\n  font-size: 10px;\n  font-weight: 600;\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n  color: var(--at-text-faint);\n}\n\n.at-search-platform-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n}\n\n.at-platform-dot-chatgpt {\n  background: #10a37f;\n}\n\n.at-platform-dot-claude {\n  background: #d97706;\n}\n\n.at-platform-dot-gemini {\n  background: #3b82f6;\n}\n\n.at-platform-dot-grok {\n  background: #94a3b8;\n}\n\n.at-search-result {\n  display: flex;\n  flex-direction: column;\n  padding: 9px 12px;\n  border-radius: var(--at-radius);\n  cursor: pointer;\n  transition: background var(--at-transition);\n  text-decoration: none;\n}\n\n.at-search-result:hover,\n.at-search-result.at-selected {\n  background: var(--at-surface);\n}\n\n.at-result-top {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  margin-bottom: 2px;\n}\n\n.at-result-title {\n  font-size: 14px;\n  font-weight: 500;\n  color: var(--at-text);\n}\n\n.at-result-date {\n  font-size: 11px;\n  color: var(--at-text-faint);\n}\n\n.at-result-snippet {\n  font-size: 12px;\n  color: var(--at-text-muted);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.at-highlight {\n  background-color: var(--at-accent);\n  color: #1c1a18;\n  padding: 0 2px;\n  border-radius: 2px;\n  font-weight: 500;\n}\n\n.at-search-empty {\n  padding: 32px 16px;\n  text-align: center;\n  color: var(--at-text-faint);\n  font-size: 14px;\n  line-height: 1.5;\n}\n\n.at-search-hint {\n  display: inline-block;\n  margin-top: 8px;\n  font-size: 11px;\n  color: var(--at-text-faint);\n  opacity: 0.85;\n}\n\n.at-filter-bar {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  padding: 8px 14px;\n  border-bottom: 1px solid var(--at-border);\n  background: var(--at-bg);\n  overflow-x: auto;\n}\n\n.at-filter-tab {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  padding: 4px 10px;\n  border-radius: 999px;\n  border: 1px solid var(--at-border);\n  background: transparent;\n  color: var(--at-text-muted);\n  font-size: 11px;\n  font-weight: 500;\n  font-family: inherit;\n  cursor: pointer;\n  white-space: nowrap;\n  transition: all var(--at-transition);\n}\n\n.at-filter-tab:hover {\n  background: var(--at-surface);\n  color: var(--at-text);\n  border-color: var(--at-border-hover);\n}\n\n.at-filter-tab.at-filter-active {\n  background: var(--at-surface-2);\n  color: var(--at-text);\n  border-color: var(--at-accent);\n}\n\n.at-result-title-wrap {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-width: 0;\n}\n\n.at-result-badge {\n  font-size: 10px;\n  font-weight: 500;\n  padding: 1px 6px;\n  border-radius: 999px;\n  white-space: nowrap;\n  flex-shrink: 0;\n}\n\n.at-badge-deep {\n  background: rgba(52, 211, 153, 0.14);\n  color: var(--at-success);\n  border: 1px solid rgba(52, 211, 153, 0.3);\n}\n\n.at-badge-cross {\n  background: rgba(251, 191, 36, 0.12);\n  color: var(--at-warning);\n  border: 1px solid rgba(251, 191, 36, 0.25);\n}\n\n.at-result-tags {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 4px;\n  margin-top: 4px;\n}\n\n.at-result-tag {\n  font-size: 10px;\n  color: var(--at-accent);\n  background: rgba(223, 107, 75, 0.12);\n  padding: 1px 6px;\n  border-radius: 4px;\n}\n\n/* ─── Nested Folder Tree & Shared Tags (Milestone 2) ────────────────── */\n.at-folder-toggle {\n  border: none;\n  background: transparent;\n  color: var(--at-text-faint);\n  font-size: 11px;\n  width: 14px;\n  height: 14px;\n  padding: 0;\n  cursor: pointer;\n  flex-shrink: 0;\n  line-height: 1;\n}\n\n.at-folder-toggle:hover {\n  color: var(--at-text);\n}\n\n.at-folder-toggle-spacer {\n  display: inline-block;\n  width: 14px;\n  flex-shrink: 0;\n}\n\n.at-folder-count {\n  font-size: 10px;\n  color: var(--at-text-faint);\n  margin-left: auto;\n  padding-right: 4px;\n}\n\n.at-tags-section {\n  border-top: 1px solid var(--at-border);\n  margin-top: 6px;\n  padding-top: 4px;\n}\n\n.at-tag-list {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 5px;\n  padding: 4px 10px 8px;\n}\n\n.at-tag-empty {\n  font-size: 11px;\n  color: var(--at-text-faint);\n}\n\n.at-tag-chip {\n  border: 1px solid var(--at-border);\n  background: var(--at-surface);\n  color: var(--at-text-muted);\n  font-size: 10px;\n  font-family: inherit;\n  padding: 2px 7px;\n  border-radius: 999px;\n  cursor: pointer;\n  transition: all var(--at-transition);\n}\n\n.at-tag-chip:hover {\n  border-color: var(--at-border-hover);\n  color: var(--at-text);\n}\n\n.at-tag-chip.at-tag-active {\n  background: rgba(223, 107, 75, 0.18);\n  border-color: var(--at-accent);\n  color: var(--at-text);\n}\n\n.at-search-tag-bar {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 5px;\n  padding: 6px 14px;\n  border-bottom: 1px solid var(--at-border);\n  background: var(--at-bg);\n}\n\n/* ─── Prompt Menu ─────────────────────────────────────────────────────── */\n.at-prompt-menu {\n  position: fixed;\n  z-index: 999998;\n  width: 320px;\n  max-height: 300px;\n  background: var(--at-bg-2);\n  border: 1px solid var(--at-border);\n  border-radius: var(--at-radius-lg);\n  box-shadow: var(--at-shadow-lg);\n  overflow: hidden;\n  display: flex;\n  flex-direction: column;\n  animation: at-modal-in 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);\n}\n\n.at-prompt-search {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 10px 12px;\n  border-bottom: 1px solid var(--at-border);\n}\n\n.at-prompt-search-icon {\n  font-size: 13px;\n  color: var(--at-accent);\n  flex-shrink: 0;\n}\n\n.at-prompt-search-input {\n  flex: 1;\n  background: transparent;\n  border: none;\n  outline: none;\n  font-size: 13px;\n  font-family: inherit;\n  color: var(--at-text);\n}\n\n.at-prompt-search-input::placeholder {\n  color: var(--at-text-faint);\n}\n\n.at-prompt-list {\n  flex: 1;\n  overflow-y: auto;\n  padding: 6px;\n}\n\n.at-prompt-item {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 8px 10px;\n  border-radius: var(--at-radius-sm);\n  cursor: pointer;\n  transition: background var(--at-transition);\n}\n\n.at-prompt-item:hover,\n.at-prompt-item.at-selected {\n  background: var(--at-surface);\n}\n\n.at-prompt-title {\n  font-size: 13px;\n  font-weight: 500;\n  color: var(--at-text);\n}\n\n.at-prompt-preview {\n  font-size: 11px;\n  color: var(--at-text-faint);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n/* ─── Export Button ───────────────────────────────────────────────────── */\n.at-export-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 6px 12px;\n  background: var(--at-surface);\n  border: 1px solid var(--at-border);\n  border-radius: var(--at-radius-sm);\n  color: var(--at-text-muted);\n  font-size: 12px;\n  font-family: inherit;\n  cursor: pointer;\n  transition: all var(--at-transition);\n  white-space: nowrap;\n}\n\n.at-export-btn:hover {\n  background: var(--at-surface-2);\n  border-color: var(--at-border-hover);\n  color: var(--at-text);\n}\n\n.at-export-dropdown {\n  position: absolute;\n  top: calc(100% + 6px);\n  right: 0;\n  width: 180px;\n  background: var(--at-bg-2);\n  border: 1px solid var(--at-border);\n  border-radius: var(--at-radius);\n  box-shadow: var(--at-shadow);\n  overflow: hidden;\n  z-index: 100;\n  animation: at-modal-in 0.15s ease;\n}\n\n.at-export-option {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 9px 12px;\n  cursor: pointer;\n  font-size: 13px;\n  color: var(--at-text-muted);\n  transition: background var(--at-transition);\n}\n\n.at-export-option:hover {\n  background: var(--at-surface);\n  color: var(--at-text);\n}\n\n/* ─── Inline Input (folder rename) ───────────────────────────────────── */\n.at-inline-input {\n  background: var(--at-surface-2);\n  border: 1px solid var(--at-accent);\n  border-radius: 4px;\n  color: var(--at-text);\n  font-size: 13px;\n  font-family: inherit;\n  padding: 2px 6px;\n  outline: none;\n  width: 100%;\n}\n\n/* ─── Variable Fill Dialog ────────────────────────────────────────────── */\n.at-var-dialog {\n  position: fixed;\n  inset: 0;\n  z-index: 9999999;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgba(0, 0, 0, 0.7);\n  backdrop-filter: blur(6px);\n}\n\n.at-var-dialog-box {\n  width: 400px;\n  background: var(--at-bg-2);\n  border: 1px solid var(--at-border);\n  border-radius: var(--at-radius-xl);\n  box-shadow: var(--at-shadow-lg);\n  padding: 20px;\n  animation: at-modal-in 0.2s ease;\n}\n\n.at-var-dialog-title {\n  font-size: 15px;\n  font-weight: 600;\n  color: var(--at-text);\n  margin-bottom: 12px;\n}\n\n.at-var-dialog-label {\n  font-size: 12px;\n  color: var(--at-text-muted);\n  margin-bottom: 4px;\n  margin-top: 10px;\n}\n\n.at-var-dialog-input {\n  width: 100%;\n  background: var(--at-surface);\n  border: 1px solid var(--at-border);\n  border-radius: var(--at-radius-sm);\n  color: var(--at-text);\n  font-size: 13px;\n  font-family: inherit;\n  padding: 8px 10px;\n  outline: none;\n  transition: border-color var(--at-transition);\n}\n\n.at-var-dialog-input:focus {\n  border-color: var(--at-accent);\n}\n\n.at-var-dialog-actions {\n  display: flex;\n  gap: 8px;\n  margin-top: 16px;\n  justify-content: flex-end;\n}\n\n.at-btn {\n  padding: 7px 14px;\n  border-radius: var(--at-radius-sm);\n  font-size: 13px;\n  font-family: inherit;\n  cursor: pointer;\n  transition: all var(--at-transition);\n  border: 1px solid transparent;\n}\n\n.at-btn-primary {\n  background: var(--at-accent);\n  color: white;\n  border-color: var(--at-accent);\n}\n\n.at-btn-primary:hover {\n  background: var(--at-accent-hover);\n}\n\n.at-btn-ghost {\n  background: transparent;\n  color: var(--at-text-muted);\n  border-color: var(--at-border);\n}\n\n.at-btn-ghost:hover {\n  background: var(--at-surface);\n  color: var(--at-text);\n}\n\n/* ─── Context menu ───────────────────────────────────────────────────── */\n.at-context-menu {\n  position: fixed;\n  z-index: 9999999;\n  background: var(--at-bg-2);\n  border: 1px solid var(--at-border);\n  border-radius: var(--at-radius);\n  box-shadow: var(--at-shadow);\n  overflow: hidden;\n  min-width: 160px;\n  animation: at-modal-in 0.12s ease;\n}\n\n.at-context-item {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 12px;\n  font-size: 13px;\n  color: var(--at-text-muted);\n  cursor: pointer;\n  transition: background var(--at-transition);\n}\n\n.at-context-item:hover {\n  background: var(--at-surface);\n  color: var(--at-text);\n}\n\n.at-context-item.at-danger:hover {\n  background: rgba(248, 113, 113, 0.1);\n  color: var(--at-danger);\n}\n\n.at-context-separator {\n  height: 1px;\n  background: var(--at-border);\n  margin: 4px 0;\n}";
+	var shadow_default = "/**\n * Shadow CSS — Injected into Shadow DOM\n */\n\n:host {\n  all: initial;\n  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;\n  color-scheme: dark light;\n}\n\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n  margin: 0;\n  padding: 0;\n}\n\n/* ─── Sandcastle Theme Tokens ───────────────────────────────────────── */\n:host {\n  --at-bg: #1d1d1b;\n  --at-bg-2: #242421;\n  --at-surface: #2c2c28;\n  --at-surface-2: #353530;\n  --at-border: #353531;\n  --at-border-hover: #4a4a44;\n\n  --at-accent: #df7550;\n  --at-accent-hover: #ea8460;\n  --at-accent-glow: rgba(223, 117, 80, 0.14);\n\n  --at-sage: #6b8464;\n  --at-sage-text: #94b38c;\n  --at-sage-bg: rgba(107, 132, 100, 0.16);\n\n  --at-text: #f3f1ec;\n  --at-text-muted: #9e9b93;\n  --at-text-faint: #6e6c65;\n\n  --at-success: #94b38c;\n  --at-warning: #d8a657;\n  --at-danger: #d96b66;\n\n  --at-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Cascadia Code', monospace;\n\n  --at-radius-sm: 6px;\n  --at-radius: 8px;\n  --at-radius-lg: 10px;\n  --at-radius-xl: 12px;\n\n  --at-shadow: 0 8px 28px rgba(0, 0, 0, 0.48);\n  --at-shadow-lg: 0 20px 56px rgba(0, 0, 0, 0.62);\n  --at-shadow-accent: 0 0 0 1px rgba(223, 117, 80, 0.22);\n\n  --at-transition: 0.14s cubic-bezier(0.4, 0, 0.2, 1);\n  --at-sidebar-width: 240px;\n}\n\n/* ─── Scrollbars ─────────────────────────────────────────────────────── */\n::-webkit-scrollbar {\n  width: 4px;\n  height: 4px;\n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n::-webkit-scrollbar-thumb {\n  background: var(--at-border-hover);\n  border-radius: 2px;\n}\n\n::-webkit-scrollbar-thumb:hover {\n  background: var(--at-text-faint);\n}\n\n/* ─── Sidebar ─────────────────────────────────────────────────────────── */\n.at-sidebar {\n  width: calc(100% - 16px);\n  max-width: calc(var(--at-sidebar-width) - 8px);\n  margin: 0 8px 10px;\n  background: var(--at-bg-2);\n  border: 1px solid var(--at-border);\n  border-radius: 10px;\n  padding: 6px 0 6px;\n  overflow: hidden;\n  position: relative;\n  z-index: 20;\n  pointer-events: auto;\n}\n\n.at-sidebar-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 6px 12px;\n  margin-bottom: 4px;\n}\n\n.at-sidebar-title {\n  font-family: var(--at-mono);\n  font-size: 9.5px;\n  font-weight: 600;\n  letter-spacing: 0.12em;\n  text-transform: uppercase;\n  color: var(--at-text-faint);\n}\n\n.at-icon-btn {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 22px;\n  height: 22px;\n  border: none;\n  background: transparent;\n  border-radius: var(--at-radius-sm);\n  color: var(--at-text-muted);\n  cursor: pointer;\n  transition: background var(--at-transition), color var(--at-transition);\n}\n\n.at-icon-btn:hover {\n  background: var(--at-surface);\n  color: var(--at-text);\n}\n\n.at-icon-btn svg {\n  width: 14px;\n  height: 14px;\n  flex-shrink: 0;\n}\n\n/* ─── Folder List ─────────────────────────────────────────────────────── */\n.at-folder-list {\n  list-style: none;\n  padding: 0 6px;\n  display: flex;\n  flex-direction: column;\n  gap: 1px;\n}\n\n.at-folder-item {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  padding: 5px 6px;\n  border-radius: var(--at-radius-sm);\n  cursor: pointer;\n  transition: background var(--at-transition);\n  user-select: none;\n  position: relative;\n}\n\n.at-folder-item:hover {\n  background: var(--at-surface);\n}\n\n.at-folder-item.at-active {\n  background: var(--at-surface-2);\n}\n\n.at-folder-item.at-drag-over {\n  background: var(--at-accent-glow);\n  outline: 1px dashed var(--at-accent);\n}\n\n.at-folder-icon {\n  font-size: 13px;\n  flex-shrink: 0;\n}\n\n.at-folder-name {\n  flex: 1;\n  font-size: 13px;\n  color: var(--at-text);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.at-folder-actions {\n  display: none;\n  gap: 2px;\n  position: absolute;\n  right: 4px;\n}\n\n.at-folder-item:hover .at-folder-actions {\n  display: flex;\n}\n\n/* ─── Pinned Chats ───────────────────────────────────────────────────── */\n.at-pinned-section {\n  padding: 0 6px 4px;\n}\n\n.at-pinned-chat {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  padding: 4px 6px;\n  border-radius: var(--at-radius-sm);\n  cursor: pointer;\n  text-decoration: none;\n  transition: background var(--at-transition);\n}\n\n.at-pinned-chat:hover {\n  background: var(--at-surface);\n}\n\n.at-pinned-chat-icon {\n  font-size: 11px;\n  flex-shrink: 0;\n}\n\n.at-pinned-chat-title {\n  font-size: 12px;\n  color: var(--at-text-muted);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n/* ─── Search Modal Overlay ───────────────────────────────────────────── */\n.at-search-overlay {\n  position: fixed !important;\n  inset: 0 !important;\n  width: 100vw !important;\n  height: 100vh !important;\n  display: flex !important;\n  align-items: flex-start !important;\n  justify-content: center !important;\n  padding-top: 15vh !important;\n  z-index: 2147483647 !important;\n  background: rgba(20, 18, 16, 0.75) !important;\n  backdrop-filter: blur(4px) !important;\n  -webkit-backdrop-filter: blur(4px) !important;\n  animation: at-overlay-in var(--at-transition) ease;\n}\n\n@keyframes at-overlay-in {\n  from {\n    opacity: 0;\n  }\n\n  to {\n    opacity: 1;\n  }\n}\n\n.at-search-modal {\n  width: 640px !important;\n  max-width: 92vw !important;\n  max-height: 72vh;\n  background: var(--at-bg);\n  border: 1px solid var(--at-border-hover);\n  border-radius: var(--at-radius-xl) !important;\n  box-shadow: var(--at-shadow-lg);\n  overflow: hidden;\n  display: flex;\n  flex-direction: column;\n  animation: at-modal-in 0.16s cubic-bezier(0.22, 1, 0.36, 1);\n}\n\n@keyframes at-modal-in {\n  from {\n    opacity: 0;\n    transform: translateY(-20px) scale(0.97);\n  }\n\n  to {\n    opacity: 1;\n    transform: translateY(0) scale(1);\n  }\n}\n\n.at-search-header {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 14px 16px;\n  border-bottom: 1px solid var(--at-border);\n}\n\n.at-search-input {\n  flex: 1;\n  background: transparent;\n  border: none;\n  outline: none;\n  font-size: 18px !important;\n  font-family: inherit;\n  color: var(--at-text);\n}\n\n.at-search-input::placeholder {\n  color: var(--at-text-faint);\n}\n\n.at-search-close {\n  background: transparent;\n  border: none;\n  color: var(--at-text-muted);\n  cursor: pointer;\n  font-size: 16px;\n}\n\n.at-search-close:hover {\n  color: var(--at-text);\n}\n\n.at-platform-pills {\n  display: flex;\n  gap: 12px;\n  padding: 8px 16px;\n  border-bottom: 1px solid var(--at-border);\n  font-size: 12px;\n  background: var(--at-bg);\n}\n\n.at-pill {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  color: var(--at-text-muted);\n}\n\n.at-search-results {\n  flex: 1;\n  overflow-y: auto;\n  padding: 8px;\n}\n\n.at-search-platform-group {\n  margin-bottom: 8px;\n}\n\n.at-search-platform-label {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  padding: 5px 10px 4px;\n  font-family: var(--at-mono);\n  font-size: 9.5px;\n  font-weight: 600;\n  letter-spacing: 0.12em;\n  text-transform: uppercase;\n  color: var(--at-text-faint);\n}\n\n.at-search-platform-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n}\n\n.at-platform-dot-chatgpt {\n  background: #10a37f;\n}\n\n.at-platform-dot-claude {\n  background: #d97706;\n}\n\n.at-platform-dot-gemini {\n  background: #3b82f6;\n}\n\n.at-platform-dot-grok {\n  background: #94a3b8;\n}\n\n.at-search-result {\n  display: flex;\n  flex-direction: column;\n  padding: 9px 12px;\n  border-radius: var(--at-radius);\n  cursor: pointer;\n  transition: background var(--at-transition);\n  text-decoration: none;\n}\n\n.at-search-result:hover,\n.at-search-result.at-selected {\n  background: var(--at-surface);\n}\n\n.at-result-top {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  margin-bottom: 2px;\n}\n\n.at-result-title {\n  font-size: 14px;\n  font-weight: 500;\n  color: var(--at-text);\n}\n\n.at-result-date {\n  font-size: 11px;\n  color: var(--at-text-faint);\n}\n\n.at-result-snippet {\n  font-size: 12px;\n  color: var(--at-text-muted);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.at-highlight {\n  background-color: var(--at-accent);\n  color: #1c1a18;\n  padding: 0 2px;\n  border-radius: 2px;\n  font-weight: 500;\n}\n\n.at-search-empty {\n  padding: 32px 16px;\n  text-align: center;\n  color: var(--at-text-faint);\n  font-size: 14px;\n  line-height: 1.5;\n}\n\n.at-search-hint {\n  display: inline-block;\n  margin-top: 8px;\n  font-size: 11px;\n  color: var(--at-text-faint);\n  opacity: 0.85;\n}\n\n.at-filter-bar {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  padding: 8px 14px;\n  border-bottom: 1px solid var(--at-border);\n  background: var(--at-bg);\n  overflow-x: auto;\n}\n\n.at-filter-tab {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  padding: 4px 10px;\n  border-radius: 999px;\n  border: 1px solid var(--at-border);\n  background: transparent;\n  color: var(--at-text-muted);\n  font-size: 11px;\n  font-weight: 500;\n  font-family: inherit;\n  cursor: pointer;\n  white-space: nowrap;\n  transition: all var(--at-transition);\n}\n\n.at-filter-tab:hover {\n  background: var(--at-surface);\n  color: var(--at-text);\n  border-color: var(--at-border-hover);\n}\n\n.at-filter-tab.at-filter-active {\n  background: var(--at-surface-2);\n  color: var(--at-text);\n  border-color: var(--at-accent);\n}\n\n.at-result-title-wrap {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-width: 0;\n}\n\n.at-result-badge {\n  font-size: 10px;\n  font-weight: 500;\n  padding: 1px 6px;\n  border-radius: 999px;\n  white-space: nowrap;\n  flex-shrink: 0;\n}\n\n.at-badge-deep {\n  background: rgba(52, 211, 153, 0.14);\n  color: var(--at-success);\n  border: 1px solid rgba(52, 211, 153, 0.3);\n}\n\n.at-badge-cross {\n  background: rgba(251, 191, 36, 0.12);\n  color: var(--at-warning);\n  border: 1px solid rgba(251, 191, 36, 0.25);\n}\n\n.at-result-tags {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 4px;\n  margin-top: 4px;\n}\n\n.at-result-tag {\n  font-size: 10px;\n  color: var(--at-accent);\n  background: rgba(223, 107, 75, 0.12);\n  padding: 1px 6px;\n  border-radius: 4px;\n}\n\n/* ─── Nested Folder Tree & Shared Tags (Milestone 2) ────────────────── */\n.at-folder-toggle {\n  border: none;\n  background: transparent;\n  color: var(--at-text-faint);\n  font-size: 11px;\n  width: 14px;\n  height: 14px;\n  padding: 0;\n  cursor: pointer;\n  flex-shrink: 0;\n  line-height: 1;\n}\n\n.at-folder-toggle:hover {\n  color: var(--at-text);\n}\n\n.at-folder-toggle-spacer {\n  display: inline-block;\n  width: 14px;\n  flex-shrink: 0;\n}\n\n.at-folder-count {\n  font-size: 10px;\n  color: var(--at-text-faint);\n  margin-left: auto;\n  padding-right: 4px;\n}\n\n.at-tags-section {\n  border-top: 1px solid var(--at-border);\n  margin-top: 6px;\n  padding-top: 4px;\n}\n\n.at-tag-list {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 5px;\n  padding: 4px 10px 8px;\n}\n\n.at-tag-empty {\n  font-size: 11px;\n  color: var(--at-text-faint);\n}\n\n.at-tag-chip {\n  border: 1px solid var(--at-border);\n  background: var(--at-surface);\n  color: var(--at-text-muted);\n  font-size: 10px;\n  font-family: inherit;\n  padding: 2px 7px;\n  border-radius: 999px;\n  cursor: pointer;\n  transition: all var(--at-transition);\n}\n\n.at-tag-chip:hover {\n  border-color: var(--at-border-hover);\n  color: var(--at-text);\n}\n\n.at-tag-chip.at-tag-active {\n  background: rgba(223, 107, 75, 0.18);\n  border-color: var(--at-accent);\n  color: var(--at-text);\n}\n\n.at-search-tag-bar {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 5px;\n  padding: 6px 14px;\n  border-bottom: 1px solid var(--at-border);\n  background: var(--at-bg-2);\n}\n\n.at-search-footer {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 8px 14px;\n  border-top: 1px solid var(--at-border);\n  background: var(--at-bg-2);\n  font-family: var(--at-mono);\n  font-size: 10px;\n  letter-spacing: 0.04em;\n  color: var(--at-text-faint);\n}\n\n.at-kbd-group {\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n}\n\n.at-kbd {\n  display: inline-block;\n  padding: 1px 5px;\n  border-radius: 4px;\n  background: var(--at-surface);\n  border: 1px solid var(--at-border-hover);\n  color: var(--at-text-muted);\n  font-family: var(--at-mono);\n  font-size: 9.5px;\n  line-height: 1.4;\n}\n\n.at-local-indicator {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  color: var(--at-sage-text);\n  font-family: var(--at-mono);\n  font-size: 9.5px;\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n}\n\n.at-local-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  background: var(--at-sage);\n  display: inline-block;\n}\n\n/* ─── Right-Edge Dock Handle & Slide-Out Drawer (Sandcastle) ─────────── */\n.at-dock-handle {\n  position: fixed;\n  right: 0;\n  top: 36vh;\n  z-index: 2147483640;\n  display: flex;\n  align-items: stretch;\n  background: var(--at-bg-2);\n  border: 1px solid var(--at-border-hover);\n  border-right: none;\n  border-radius: 10px 0 0 10px;\n  box-shadow: -6px 6px 24px rgba(0, 0, 0, 0.45);\n  transition: transform var(--at-transition), opacity var(--at-transition), border-color var(--at-transition);\n}\n\n.at-dock-handle:hover {\n  border-color: var(--at-accent);\n}\n\n.at-dock-handle.at-dock-hidden {\n  transform: translateX(110%);\n  opacity: 0;\n  pointer-events: none;\n}\n\n.at-dock-dismiss {\n  position: absolute;\n  top: -8px;\n  left: -8px;\n  width: 18px;\n  height: 18px;\n  border-radius: 50%;\n  border: 1px solid var(--at-border-hover);\n  background: var(--at-bg);\n  color: var(--at-text-muted);\n  font-size: 12px;\n  line-height: 1;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  opacity: 0;\n  transition: opacity var(--at-transition), color var(--at-transition);\n}\n\n.at-dock-handle:hover .at-dock-dismiss {\n  opacity: 1;\n}\n\n.at-dock-dismiss:hover {\n  color: var(--at-text);\n  border-color: var(--at-accent);\n}\n\n.at-dock-main {\n  border: none;\n  background: transparent;\n  padding: 12px 10px;\n  cursor: pointer;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n\n.at-dock-dots {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n}\n\n.at-dock-dot-terra {\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: var(--at-accent);\n}\n\n.at-dock-dot-sage {\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: var(--at-sage);\n}\n\n.at-dock-grip {\n  display: grid;\n  grid-template-columns: repeat(2, 3px);\n  gap: 3px;\n  align-content: center;\n  padding: 8px 7px;\n  background: var(--at-surface);\n  border-left: 1px solid var(--at-border);\n  cursor: ns-resize;\n}\n\n.at-dock-grip span {\n  width: 3px;\n  height: 3px;\n  border-radius: 50%;\n  background: var(--at-text-faint);\n}\n\n.at-side-drawer {\n  position: fixed;\n  top: 0;\n  right: 0;\n  width: 340px;\n  max-width: 92vw;\n  height: 100vh;\n  z-index: 2147483645;\n  display: flex;\n  flex-direction: column;\n  background: var(--at-bg);\n  border-left: 1px solid var(--at-border-hover);\n  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.58);\n  transform: translateX(100%);\n  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);\n  color: var(--at-text);\n}\n\n.at-side-drawer.at-drawer-open {\n  transform: translateX(0);\n}\n\n.at-drawer-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 13px 16px;\n  background: var(--at-bg-2);\n  border-bottom: 1px solid var(--at-border);\n}\n\n.at-drawer-brand {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n}\n\n.at-drawer-brand-text {\n  font-size: 12px;\n  font-weight: 700;\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  color: var(--at-text);\n}\n\n.at-drawer-close {\n  width: 26px;\n  height: 26px;\n  border-radius: 6px;\n  border: 1px solid var(--at-border);\n  background: var(--at-surface);\n  color: var(--at-text-muted);\n  font-size: 16px;\n  line-height: 1;\n  cursor: pointer;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  transition: all var(--at-transition);\n}\n\n.at-drawer-close:hover {\n  border-color: var(--at-border-hover);\n  color: var(--at-text);\n}\n\n.at-drawer-tabs {\n  display: flex;\n  background: var(--at-bg-2);\n  border-bottom: 1px solid var(--at-border);\n}\n\n.at-drawer-tab {\n  flex: 1;\n  padding: 9px 6px;\n  background: transparent;\n  border: none;\n  border-bottom: 2px solid transparent;\n  color: var(--at-text-muted);\n  font-family: inherit;\n  font-size: 11px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: all var(--at-transition);\n}\n\n.at-drawer-tab:hover {\n  color: var(--at-text);\n}\n\n.at-drawer-tab.at-tab-active {\n  color: var(--at-accent);\n  border-bottom-color: var(--at-accent);\n}\n\n.at-drawer-body {\n  flex: 1;\n  overflow-y: auto;\n  padding: 14px;\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n}\n\n.at-drawer-card {\n  background: var(--at-bg-2);\n  border: 1px solid var(--at-border);\n  border-radius: 10px;\n  padding: 12px;\n}\n\n.at-drawer-card-label {\n  font-family: var(--at-mono);\n  font-size: 9px;\n  letter-spacing: 0.12em;\n  text-transform: uppercase;\n  color: var(--at-text-faint);\n  margin-bottom: 5px;\n}\n\n.at-drawer-card-title {\n  font-size: 13px;\n  font-weight: 600;\n  color: var(--at-text);\n  margin-bottom: 4px;\n  line-height: 1.35;\n}\n\n.at-drawer-card-sub {\n  font-size: 11.5px;\n  color: var(--at-text-muted);\n  line-height: 1.45;\n}\n\n.at-drawer-section {\n  display: flex;\n  flex-direction: column;\n  gap: 7px;\n}\n\n.at-drawer-section-title {\n  font-family: var(--at-mono);\n  font-size: 9.5px;\n  font-weight: 600;\n  letter-spacing: 0.12em;\n  text-transform: uppercase;\n  color: var(--at-text-faint);\n}\n\n.at-drawer-cta {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: 100%;\n  padding: 9px 12px;\n  border-radius: 8px;\n  border: 1px solid var(--at-border-hover);\n  background: var(--at-bg-2);\n  color: var(--at-text);\n  font-family: inherit;\n  font-size: 12.5px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: all var(--at-transition);\n}\n\n.at-drawer-cta:hover {\n  border-color: var(--at-accent);\n  background: var(--at-surface);\n}\n\n.at-drawer-arrow {\n  margin-left: auto;\n  color: var(--at-accent);\n}\n\n.at-drawer-grid {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 6px;\n}\n\n.at-drawer-action {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 8px 10px;\n  border-radius: 7px;\n  border: 1px solid var(--at-border);\n  background: var(--at-bg-2);\n  color: var(--at-text);\n  font-family: inherit;\n  font-size: 12px;\n  cursor: pointer;\n  transition: all var(--at-transition);\n}\n\n.at-drawer-action span {\n  font-family: var(--at-mono);\n  font-size: 10px;\n  color: var(--at-text-faint);\n}\n\n.at-drawer-action:hover {\n  border-color: var(--at-border-hover);\n  background: var(--at-surface);\n}\n\n.at-drawer-action-wide {\n  width: 100%;\n}\n\n.at-drawer-input {\n  width: 100%;\n  padding: 9px 11px;\n  border-radius: 8px;\n  border: 1px solid var(--at-border-hover);\n  background: var(--at-bg-2);\n  color: var(--at-text);\n  font-family: inherit;\n  font-size: 12.5px;\n  outline: none;\n}\n\n.at-drawer-input:focus {\n  border-color: var(--at-accent);\n}\n\n.at-drawer-filter-row,\n.at-drawer-tag-row {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 5px;\n}\n\n.at-drawer-results {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n}\n\n.at-drawer-empty {\n  font-size: 12px;\n  color: var(--at-text-faint);\n  padding: 16px 8px;\n  text-align: center;\n  line-height: 1.45;\n}\n\n.at-drawer-folder-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 8px 10px;\n  border-radius: 8px;\n  border: 1px solid var(--at-border);\n  background: var(--at-bg-2);\n}\n\n.at-drawer-folder-info {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  min-width: 0;\n}\n\n.at-drawer-folder-name {\n  font-size: 12.5px;\n  color: var(--at-text);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.at-drawer-folder-count {\n  font-family: var(--at-mono);\n  font-size: 10px;\n  color: var(--at-text-faint);\n}\n\n.at-drawer-folder-btns {\n  display: inline-flex;\n  gap: 4px;\n  flex-shrink: 0;\n}\n\n.at-drawer-mini-btn {\n  padding: 3px 7px;\n  border-radius: 5px;\n  border: 1px solid var(--at-border-hover);\n  background: var(--at-surface);\n  color: var(--at-text-muted);\n  font-family: var(--at-mono);\n  font-size: 9.5px;\n  cursor: pointer;\n  transition: all var(--at-transition);\n}\n\n.at-drawer-mini-btn:hover {\n  border-color: var(--at-accent);\n  color: var(--at-text);\n}\n\n.at-drawer-footer {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 9px 14px;\n  background: var(--at-bg-2);\n  border-top: 1px solid var(--at-border);\n}\n\n.at-drawer-stat {\n  font-family: var(--at-mono);\n  font-size: 10px;\n  color: var(--at-text-faint);\n}\n\n/* ─── Prompt Menu ─────────────────────────────────────────────────────── */\n.at-prompt-menu {\n  position: fixed;\n  z-index: 999998;\n  width: 320px;\n  max-height: 300px;\n  background: var(--at-bg-2);\n  border: 1px solid var(--at-border);\n  border-radius: var(--at-radius-lg);\n  box-shadow: var(--at-shadow-lg);\n  overflow: hidden;\n  display: flex;\n  flex-direction: column;\n  animation: at-modal-in 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);\n}\n\n.at-prompt-search {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 10px 12px;\n  border-bottom: 1px solid var(--at-border);\n}\n\n.at-prompt-search-icon {\n  font-size: 13px;\n  color: var(--at-accent);\n  flex-shrink: 0;\n}\n\n.at-prompt-search-input {\n  flex: 1;\n  background: transparent;\n  border: none;\n  outline: none;\n  font-size: 13px;\n  font-family: inherit;\n  color: var(--at-text);\n}\n\n.at-prompt-search-input::placeholder {\n  color: var(--at-text-faint);\n}\n\n.at-prompt-list {\n  flex: 1;\n  overflow-y: auto;\n  padding: 6px;\n}\n\n.at-prompt-item {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 8px 10px;\n  border-radius: var(--at-radius-sm);\n  cursor: pointer;\n  transition: background var(--at-transition);\n}\n\n.at-prompt-item:hover,\n.at-prompt-item.at-selected {\n  background: var(--at-surface);\n}\n\n.at-prompt-title {\n  font-size: 13px;\n  font-weight: 500;\n  color: var(--at-text);\n}\n\n.at-prompt-preview {\n  font-size: 11px;\n  color: var(--at-text-faint);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n/* ─── Export Button ───────────────────────────────────────────────────── */\n.at-export-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 6px 12px;\n  background: var(--at-surface);\n  border: 1px solid var(--at-border);\n  border-radius: var(--at-radius-sm);\n  color: var(--at-text-muted);\n  font-size: 12px;\n  font-family: inherit;\n  cursor: pointer;\n  transition: all var(--at-transition);\n  white-space: nowrap;\n}\n\n.at-export-btn:hover {\n  background: var(--at-surface-2);\n  border-color: var(--at-border-hover);\n  color: var(--at-text);\n}\n\n.at-export-dropdown {\n  position: absolute;\n  top: calc(100% + 6px);\n  right: 0;\n  width: 180px;\n  background: var(--at-bg-2);\n  border: 1px solid var(--at-border);\n  border-radius: var(--at-radius);\n  box-shadow: var(--at-shadow);\n  overflow: hidden;\n  z-index: 100;\n  animation: at-modal-in 0.15s ease;\n}\n\n.at-export-option {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 9px 12px;\n  cursor: pointer;\n  font-size: 13px;\n  color: var(--at-text-muted);\n  transition: background var(--at-transition);\n}\n\n.at-export-option:hover {\n  background: var(--at-surface);\n  color: var(--at-text);\n}\n\n/* ─── Inline Input (folder rename) ───────────────────────────────────── */\n.at-inline-input {\n  background: var(--at-surface-2);\n  border: 1px solid var(--at-accent);\n  border-radius: 4px;\n  color: var(--at-text);\n  font-size: 13px;\n  font-family: inherit;\n  padding: 2px 6px;\n  outline: none;\n  width: 100%;\n}\n\n/* ─── Variable Fill Dialog ────────────────────────────────────────────── */\n.at-var-dialog {\n  position: fixed;\n  inset: 0;\n  z-index: 9999999;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgba(0, 0, 0, 0.7);\n  backdrop-filter: blur(6px);\n}\n\n.at-var-dialog-box {\n  width: 400px;\n  background: var(--at-bg-2);\n  border: 1px solid var(--at-border);\n  border-radius: var(--at-radius-xl);\n  box-shadow: var(--at-shadow-lg);\n  padding: 20px;\n  animation: at-modal-in 0.2s ease;\n}\n\n.at-var-dialog-title {\n  font-size: 15px;\n  font-weight: 600;\n  color: var(--at-text);\n  margin-bottom: 12px;\n}\n\n.at-var-dialog-label {\n  font-size: 12px;\n  color: var(--at-text-muted);\n  margin-bottom: 4px;\n  margin-top: 10px;\n}\n\n.at-var-dialog-input {\n  width: 100%;\n  background: var(--at-surface);\n  border: 1px solid var(--at-border);\n  border-radius: var(--at-radius-sm);\n  color: var(--at-text);\n  font-size: 13px;\n  font-family: inherit;\n  padding: 8px 10px;\n  outline: none;\n  transition: border-color var(--at-transition);\n}\n\n.at-var-dialog-input:focus {\n  border-color: var(--at-accent);\n}\n\n.at-var-dialog-actions {\n  display: flex;\n  gap: 8px;\n  margin-top: 16px;\n  justify-content: flex-end;\n}\n\n.at-btn {\n  padding: 7px 14px;\n  border-radius: var(--at-radius-sm);\n  font-size: 13px;\n  font-family: inherit;\n  cursor: pointer;\n  transition: all var(--at-transition);\n  border: 1px solid transparent;\n}\n\n.at-btn-primary {\n  background: var(--at-accent);\n  color: white;\n  border-color: var(--at-accent);\n}\n\n.at-btn-primary:hover {\n  background: var(--at-accent-hover);\n}\n\n.at-btn-ghost {\n  background: transparent;\n  color: var(--at-text-muted);\n  border-color: var(--at-border);\n}\n\n.at-btn-ghost:hover {\n  background: var(--at-surface);\n  color: var(--at-text);\n}\n\n/* ─── Context menu ───────────────────────────────────────────────────── */\n.at-context-menu {\n  position: fixed;\n  z-index: 9999999;\n  background: var(--at-bg-2);\n  border: 1px solid var(--at-border);\n  border-radius: var(--at-radius);\n  box-shadow: var(--at-shadow);\n  overflow: hidden;\n  min-width: 160px;\n  animation: at-modal-in 0.12s ease;\n}\n\n.at-context-item {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 12px;\n  font-size: 13px;\n  color: var(--at-text-muted);\n  cursor: pointer;\n  transition: background var(--at-transition);\n}\n\n.at-context-item:hover {\n  background: var(--at-surface);\n  color: var(--at-text);\n}\n\n.at-context-item.at-danger:hover {\n  background: rgba(248, 113, 113, 0.1);\n  color: var(--at-danger);\n}\n\n.at-context-separator {\n  height: 1px;\n  background: var(--at-border);\n  margin: 4px 0;\n}";
 	//#endregion
 	//#region src/content/ui/sidebar.js
 	/**
@@ -7871,9 +7872,18 @@
           <div class="at-search-empty" id="at-search-placeholder">
             Type to search titles, tags, and messages locally.<br>
             <span class="at-search-hint">
-              ${status.chatCount} chats &amp; ${status.messageCount} messages indexed locally · Tab to switch AI · Enter to jump
+              ${status.chatCount} chats &amp; ${status.messageCount} messages indexed
             </span>
           </div>
+        </div>
+        <div class="at-search-footer">
+          <span class="at-kbd-group">
+            <span><kbd class="at-kbd">↑↓</kbd> navigate</span>
+            <span><kbd class="at-kbd">↵</kbd> open</span>
+            <span><kbd class="at-kbd">tab</kbd> switch ai</span>
+            <span><kbd class="at-kbd">esc</kbd> close</span>
+          </span>
+          <span class="at-local-indicator"><span class="at-local-dot"></span>local</span>
         </div>
       </div>
     `;
@@ -8419,23 +8429,30 @@
 		return PLATFORM_META[platform]?.origin || "https://chatgpt.com";
 	}
 	//#endregion
-	//#region src/content/ui/export-btn.js
+	//#region src/content/ui/side-drawer.js
+	var DOCK_Y_KEY = "at_dock_top_pct";
 	/**
-	* Floating Export & "Carry Chat Forward" Pill
-	* Mounted in a document.body Portal Shadow DOM so it works reliably on
-	* ChatGPT, Claude, Gemini, and Grok regardless of top-bar DOM changes.
+	* Simplify-inspired Right-Edge Dock Handle + Slide-Out Drawer
+	* Styled in the Sandcastle warm obsidian theme.
+	* Works identically on ChatGPT, Claude, Gemini, and Grok.
 	*/
-	var ExportButton = class {
-		constructor(shadowRoot, platform) {
-			this.shadow = shadowRoot;
+	var SideDrawer = class {
+		constructor(platform) {
 			this.platform = platform;
-			this._mountPortal();
+			this.isOpen = false;
+			this.activeTab = "actions";
+			this.activePlatform = "all";
+			this.activeTag = null;
+			this.lastQuery = "";
+			this.debounceTimer = null;
+			this.portalShadow = this._getPortalShadow();
+			this._mount();
 		}
 		_getPortalShadow() {
-			let host = document.getElementById("at-export-portal-root");
+			let host = document.getElementById("at-drawer-portal-root");
 			if (!host) {
 				host = document.createElement("div");
-				host.id = "at-export-portal-root";
+				host.id = "at-drawer-portal-root";
 				document.body.appendChild(host);
 				const shadow = host.attachShadow({ mode: "open" });
 				const style = document.createElement("style");
@@ -8444,91 +8461,351 @@
 			}
 			return host.shadowRoot;
 		}
-		_mountPortal() {
-			const portalShadow = this._getPortalShadow();
-			if (portalShadow.getElementById("at-export-wrapper")) return;
-			const wrapper = document.createElement("div");
-			wrapper.id = "at-export-wrapper";
-			wrapper.style.cssText = "position:fixed; right:20px; bottom:20px; z-index:2147483640;";
-			const btn = document.createElement("button");
-			btn.className = "at-export-btn";
-			btn.id = "at-export-btn";
-			btn.type = "button";
-			btn.style.cssText = "box-shadow:0 8px 24px rgba(0,0,0,0.45);";
-			btn.innerHTML = `<span>⬇️</span> Export / Carry`;
-			btn.addEventListener("click", (e) => {
-				e.stopPropagation();
-				this._toggleDropdown(wrapper);
-			});
-			wrapper.appendChild(btn);
-			portalShadow.appendChild(wrapper);
+		_getSavedTopPct() {
+			try {
+				const raw = Number(localStorage.getItem(DOCK_Y_KEY));
+				if (Number.isFinite(raw) && raw >= 12 && raw <= 82) return raw;
+			} catch {}
+			return 36;
 		}
-		_toggleDropdown(wrapper) {
-			const existing = wrapper.querySelector(".at-export-dropdown");
-			if (existing) {
-				existing.remove();
-				return;
-			}
-			const dropdown = document.createElement("div");
-			dropdown.className = "at-export-dropdown";
-			dropdown.style.cssText = "top:auto; bottom:calc(100% + 8px); right:0; width:215px;";
-			dropdown.innerHTML = `
-      <div class="at-export-option" data-format="md">📝 Markdown (.md)</div>
-      <div class="at-export-option" data-format="json">🧾 JSON (.json)</div>
-      <div class="at-export-option" data-format="txt">📄 Plain Text (.txt)</div>
-      <div class="at-export-option" data-format="zip">🗂 ZIP Bundle (.zip)</div>
-      <div class="at-context-separator"></div>
-      <div class="at-export-option" data-format="md" data-code-only="true">💻 Code &amp; Artifacts (.md)</div>
-      <div class="at-context-separator"></div>
-      ${ALL_PLATFORMS.filter((id) => id !== this.platform).map((id) => `<div class="at-export-option" data-handoff="${id}">🚀 Carry to ${PLATFORM_META[id].displayName}</div>`).join("")}
+		_mount() {
+			if (this.portalShadow.getElementById("at-dock-handle")) return;
+			const topPct = this._getSavedTopPct();
+			const handle = document.createElement("div");
+			handle.id = "at-dock-handle";
+			handle.className = "at-dock-handle";
+			handle.style.top = `${topPct}vh`;
+			handle.innerHTML = `
+      <button type="button" class="at-dock-dismiss" id="at-dock-dismiss" title="Hide handle for this tab">×</button>
+      <button type="button" class="at-dock-main" id="at-dock-open" title="Open AI Toolbox Drawer">
+        <span class="at-dock-dots" aria-hidden="true">
+          <span class="at-dock-dot-terra"></span>
+          <span class="at-dock-dot-sage"></span>
+        </span>
+      </button>
+      <div class="at-dock-grip" id="at-dock-grip" title="Drag vertically to reposition">
+        <span></span><span></span>
+        <span></span><span></span>
+        <span></span><span></span>
+      </div>
     `;
-			const closeDropdown = () => {
-				dropdown.remove();
-				document.removeEventListener("mousedown", onOutside, true);
-			};
-			const onOutside = (e) => {
-				if (!e.composedPath().includes(wrapper)) closeDropdown();
-			};
-			dropdown.addEventListener("click", async (e) => {
-				e.stopPropagation();
-				const handoffTarget = e.target.closest("[data-handoff]")?.dataset.handoff;
-				if (handoffTarget) {
-					closeDropdown();
-					await this._carryChatForward(handoffTarget);
-					return;
-				}
-				const opt = e.target.closest("[data-format]");
-				if (!opt) return;
-				const format = opt.dataset.format;
-				const codeOnly = opt.dataset.codeOnly === "true";
-				closeDropdown();
-				this._exportCurrentChat(format, codeOnly);
-			});
-			wrapper.appendChild(dropdown);
-			setTimeout(() => {
-				document.addEventListener("mousedown", onOutside, true);
-			}, 0);
+			const drawer = document.createElement("aside");
+			drawer.id = "at-side-drawer";
+			drawer.className = "at-side-drawer";
+			drawer.setAttribute("aria-label", "AI Toolbox Side Drawer");
+			this.portalShadow.appendChild(handle);
+			this.portalShadow.appendChild(drawer);
+			this._bindHandleEvents(handle, drawer);
 		}
-		_exportCurrentChat(format, codeOnly = false) {
-			const chatData = this._extractChatFromDOM();
-			if (!chatData || chatData.messages.length === 0) {
-				alert("Could not find chat content to export on this page yet.");
+		_bindHandleEvents(handle, drawer) {
+			handle.querySelector("#at-dock-dismiss")?.addEventListener("click", (e) => {
+				e.stopPropagation();
+				handle.style.display = "none";
+			});
+			handle.querySelector("#at-dock-open")?.addEventListener("click", (e) => {
+				e.stopPropagation();
+				this.open();
+			});
+			handle.querySelector("#at-dock-grip")?.addEventListener("mousedown", (e) => {
+				e.preventDefault();
+				e.stopPropagation();
+				const onMove = (ev) => {
+					const pct = Math.min(82, Math.max(12, ev.clientY / window.innerHeight * 100));
+					handle.style.top = `${pct.toFixed(1)}vh`;
+				};
+				const onUp = () => {
+					window.removeEventListener("mousemove", onMove);
+					window.removeEventListener("mouseup", onUp);
+					const pct = parseFloat(handle.style.top) || 36;
+					try {
+						localStorage.setItem(DOCK_Y_KEY, String(pct));
+					} catch {}
+				};
+				window.addEventListener("mousemove", onMove);
+				window.addEventListener("mouseup", onUp);
+			});
+			document.addEventListener("keydown", (e) => {
+				if (e.key === "Escape" && this.isOpen) this.close();
+			});
+			drawer.addEventListener("keydown", (e) => e.stopPropagation());
+			drawer.addEventListener("keyup", (e) => e.stopPropagation());
+		}
+		async open(tab) {
+			if (tab) this.activeTab = tab;
+			this.isOpen = true;
+			const handle = this.portalShadow.getElementById("at-dock-handle");
+			const drawer = this.portalShadow.getElementById("at-side-drawer");
+			if (handle) handle.classList.add("at-dock-hidden");
+			if (drawer) drawer.classList.add("at-drawer-open");
+			await this._renderDrawer();
+		}
+		close() {
+			this.isOpen = false;
+			const handle = this.portalShadow.getElementById("at-dock-handle");
+			const drawer = this.portalShadow.getElementById("at-side-drawer");
+			if (handle) handle.classList.remove("at-dock-hidden");
+			if (drawer) drawer.classList.remove("at-drawer-open");
+		}
+		async _renderDrawer() {
+			const drawer = this.portalShadow.getElementById("at-side-drawer");
+			if (!drawer) return;
+			await initSearchIndex();
+			const status = getIndexStatus();
+			const [folders, tags, allChats, prompts] = await Promise.all([
+				getFolders("all"),
+				getTags(),
+				getAllChats("all"),
+				getPrompts()
+			]);
+			const bodyHtml = this.activeTab === "search" ? this._renderSearchTab(tags) : this.activeTab === "organize" ? this._renderOrganizeTab(folders, tags, allChats) : this._renderActionsTab(prompts);
+			drawer.innerHTML = `
+      <div class="at-drawer-header">
+        <div class="at-drawer-brand">
+          <span class="at-dock-dots" aria-hidden="true">
+            <span class="at-dock-dot-terra"></span>
+            <span class="at-dock-dot-sage"></span>
+          </span>
+          <span class="at-drawer-brand-text">AI Toolbox</span>
+        </div>
+        <button type="button" class="at-drawer-close" id="at-drawer-close" title="Collapse drawer">›</button>
+      </div>
+
+      <div class="at-drawer-tabs">
+        <button type="button" class="at-drawer-tab ${this.activeTab === "actions" ? "at-tab-active" : ""}" data-tab="actions">Carry &amp; Export</button>
+        <button type="button" class="at-drawer-tab ${this.activeTab === "search" ? "at-tab-active" : ""}" data-tab="search">Search</button>
+        <button type="button" class="at-drawer-tab ${this.activeTab === "organize" ? "at-tab-active" : ""}" data-tab="organize">Organize</button>
+      </div>
+
+      <div class="at-drawer-body" id="at-drawer-body">
+        ${bodyHtml}
+      </div>
+
+      <div class="at-drawer-footer">
+        <span class="at-local-indicator"><span class="at-local-dot"></span>local</span>
+        <span class="at-drawer-stat">${status.chatCount || allChats.length} chats · ${PLATFORM_META[this.platform]?.displayName || this.platform}</span>
+      </div>
+    `;
+			this._bindDrawerEvents(drawer);
+			if (this.activeTab === "search") {
+				const input = drawer.querySelector("#at-drawer-search-input");
+				if (input) {
+					input.value = this.lastQuery;
+					input.focus();
+				}
+				if (this.lastQuery || this.activeTag) this._performDrawerSearch(drawer);
+			}
+		}
+		_renderActionsTab(prompts) {
+			const targets = ALL_PLATFORMS.filter((id) => id !== this.platform);
+			const title = extractCurrentChatTitle();
+			const currentId = getAdapterById(this.platform).getCurrentChatId();
+			return `
+      <div class="at-drawer-card">
+        <div class="at-drawer-card-label">Active Thread</div>
+        <div class="at-drawer-card-title">${this._esc(title)}</div>
+        <div class="at-drawer-card-sub">${currentId ? "Ready to export or hand off to another AI." : "Open any conversation to capture full context."}</div>
+      </div>
+
+      <div class="at-drawer-section">
+        <div class="at-drawer-section-title">Carry Chat Forward</div>
+        ${targets.map((id) => `
+          <button type="button" class="at-drawer-cta" data-handoff="${id}">
+            <span class="at-search-platform-dot at-platform-dot-${id}"></span>
+            <span>Carry to ${PLATFORM_META[id].displayName}</span>
+            <span class="at-drawer-arrow">→</span>
+          </button>`).join("")}
+      </div>
+
+      <div class="at-drawer-section">
+        <div class="at-drawer-section-title">Export This Chat</div>
+        <div class="at-drawer-grid">
+          <button type="button" class="at-drawer-action" data-export="md">Markdown <span>.md</span></button>
+          <button type="button" class="at-drawer-action" data-export="json">JSON <span>.json</span></button>
+          <button type="button" class="at-drawer-action" data-export="txt">Plain Text <span>.txt</span></button>
+          <button type="button" class="at-drawer-action" data-export="zip">ZIP Bundle <span>.zip</span></button>
+        </div>
+        <button type="button" class="at-drawer-action at-drawer-action-wide" data-export="md" data-code-only="true">
+          Code &amp; Artifacts Only <span>.md</span>
+        </button>
+      </div>
+
+      <div class="at-drawer-section">
+        <div class="at-drawer-section-title">Prompt Snippets (${prompts.length})</div>
+        <div class="at-drawer-card-sub">Type <kbd class="at-kbd">//</kbd> inside any chat box to insert saved prompts with <kbd class="at-kbd">{{variables}}</kbd>.</div>
+      </div>
+    `;
+		}
+		_renderSearchTab(tags) {
+			return `
+      <input type="text" id="at-drawer-search-input" class="at-drawer-input" placeholder="Search all AIs..." autocomplete="off" spellcheck="false" />
+      <div class="at-drawer-filter-row">${["all", ...ALL_PLATFORMS].map((id) => {
+				const label = id === "all" ? "All" : PLATFORM_META[id].displayName;
+				return `<button type="button" class="at-filter-tab ${this.activePlatform === id ? "at-filter-active" : ""}" data-platform="${id}">${label}</button>`;
+			}).join("")}</div>
+      ${tags.length > 0 ? `<div class="at-drawer-tag-row">
+            ${tags.map((t) => `<button type="button" class="at-tag-chip ${this.activeTag === t.name ? "at-tag-active" : ""}" data-search-tag="${this._esc(t.name)}">#${this._esc(t.name)}</button>`).join("")}
+          </div>` : ""}
+      <div id="at-drawer-search-results" class="at-drawer-results">
+        <div class="at-drawer-empty">Type a keyword or click a #tag to search across all 4 platforms.</div>
+      </div>
+    `;
+		}
+		_renderOrganizeTab(folders, tags, allChats) {
+			const currentChatId = getAdapterById(this.platform).getCurrentChatId();
+			const currentChat = currentChatId ? allChats.find((c) => c.id === currentChatId) : null;
+			const currentTags = new Set(Array.isArray(currentChat?.tags) ? currentChat.tags : []);
+			const counts = /* @__PURE__ */ new Map();
+			for (const c of allChats) if (c.folderId) counts.set(c.folderId, (counts.get(c.folderId) || 0) + 1);
+			const folderRows = folders.length === 0 ? `<div class="at-drawer-empty">No folders yet. Create one in the left sidebar or popup.</div>` : folders.map((f) => `
+            <div class="at-drawer-folder-row">
+              <div class="at-drawer-folder-info">
+                <span class="at-drawer-folder-name">${this._esc(f.name)}</span>
+                <span class="at-drawer-folder-count">${counts.get(f.id) || 0}</span>
+              </div>
+              <div class="at-drawer-folder-btns">
+                <button type="button" class="at-drawer-mini-btn" data-add-to-folder="${this._esc(f.id)}" title="Add current chat">+ Add</button>
+                <button type="button" class="at-drawer-mini-btn" data-zip-folder="${this._esc(f.id)}" data-zip-name="${this._esc(f.name)}" title="Export folder as ZIP">ZIP</button>
+              </div>
+            </div>`).join("");
+			const tagRows = tags.length === 0 ? `<div class="at-drawer-empty">No tags yet.</div>` : `<div class="at-drawer-tag-row">
+            ${tags.map((t) => `<button type="button" class="at-tag-chip ${currentTags.has(t.name) ? "at-tag-active" : ""}" data-toggle-tag="${this._esc(t.name)}">${currentTags.has(t.name) ? "✓ " : ""}#${this._esc(t.name)}</button>`).join("")}
+          </div>`;
+			return `
+      <div class="at-drawer-section">
+        <div class="at-drawer-section-title">Shared Folders (${folders.length})</div>
+        ${folderRows}
+      </div>
+      <div class="at-drawer-section">
+        <div class="at-drawer-section-title">Tag Current Chat</div>
+        ${tagRows}
+      </div>
+    `;
+		}
+		_bindDrawerEvents(drawer) {
+			drawer.querySelector("#at-drawer-close")?.addEventListener("click", () => this.close());
+			drawer.querySelectorAll(".at-drawer-tab").forEach((tab) => {
+				tab.addEventListener("click", async () => {
+					this.activeTab = tab.dataset.tab;
+					await this._renderDrawer();
+				});
+			});
+			drawer.querySelectorAll("[data-handoff]").forEach((btn) => {
+				btn.addEventListener("click", async () => {
+					const target = btn.dataset.handoff;
+					await this._carryForward(target);
+				});
+			});
+			drawer.querySelectorAll("[data-export]").forEach((btn) => {
+				btn.addEventListener("click", () => {
+					const format = btn.dataset.export;
+					const codeOnly = btn.dataset.codeOnly === "true";
+					this._exportCurrent(format, codeOnly);
+				});
+			});
+			drawer.querySelectorAll("[data-add-to-folder]").forEach((btn) => {
+				btn.addEventListener("click", async () => {
+					const folderId = btn.dataset.addToFolder;
+					await this._addCurrentToFolder(folderId);
+					await this._renderDrawer();
+				});
+			});
+			drawer.querySelectorAll("[data-zip-folder]").forEach((btn) => {
+				btn.addEventListener("click", async () => {
+					await this._exportFolderZip(btn.dataset.zipFolder, btn.dataset.zipName);
+				});
+			});
+			drawer.querySelectorAll("[data-toggle-tag]").forEach((btn) => {
+				btn.addEventListener("click", async () => {
+					await this._toggleTagOnCurrent(btn.dataset.toggleTag);
+					await this._renderDrawer();
+				});
+			});
+			drawer.querySelector("#at-drawer-search-input")?.addEventListener("input", (e) => {
+				clearTimeout(this.debounceTimer);
+				this.lastQuery = e.target.value.trim();
+				this.debounceTimer = setTimeout(() => void this._performDrawerSearch(drawer), 120);
+			});
+			drawer.querySelectorAll("[data-platform]").forEach((btn) => {
+				btn.addEventListener("click", () => {
+					this.activePlatform = btn.dataset.platform;
+					drawer.querySelectorAll("[data-platform]").forEach((el) => {
+						el.classList.toggle("at-filter-active", el.dataset.platform === this.activePlatform);
+					});
+					this._performDrawerSearch(drawer);
+				});
+			});
+			drawer.querySelectorAll("[data-search-tag]").forEach((btn) => {
+				btn.addEventListener("click", () => {
+					const tag = btn.dataset.searchTag;
+					this.activeTag = this.activeTag === tag ? null : tag;
+					drawer.querySelectorAll("[data-search-tag]").forEach((el) => {
+						el.classList.toggle("at-tag-active", el.dataset.searchTag === this.activeTag);
+					});
+					this._performDrawerSearch(drawer);
+				});
+			});
+		}
+		async _performDrawerSearch(drawer) {
+			const container = drawer.querySelector("#at-drawer-search-results");
+			if (!container) return;
+			if (!this.lastQuery && !this.activeTag) {
+				container.innerHTML = `<div class="at-drawer-empty">Type a keyword or click a #tag to search across all 4 platforms.</div>`;
 				return;
 			}
-			exportChats([chatData], {
+			const limit = await getSetting("tier", "free") === "pro" ? 50 : FREE_LIMITS.searchResults;
+			const grouped = await searchChats(this.lastQuery, {
+				platform: this.activePlatform,
+				tag: this.activeTag || void 0,
+				limit
+			});
+			const entries = Object.entries(grouped);
+			if (entries.length === 0) {
+				container.innerHTML = `<div class="at-drawer-empty">No matches found.</div>`;
+				return;
+			}
+			container.innerHTML = entries.map(([platform, chats]) => `
+        <div class="at-search-platform-group">
+          <div class="at-search-platform-label">
+            <span class="at-search-platform-dot at-platform-dot-${platform}"></span>
+            ${PLATFORM_META[platform]?.displayName || platform} · ${chats.length}
+          </div>
+          ${chats.map((c) => `
+            <a class="at-search-result" href="${this._esc(c.deepLinkUrl || c.url)}" target="_blank" rel="noopener">
+              <div class="at-result-title">${this._esc(c.title)}</div>
+              ${c.matchedSnippet ? `<div class="at-result-snippet">${this._esc(c.matchedSnippet)}</div>` : ""}
+            </a>`).join("")}
+        </div>`).join("");
+		}
+		_extractCurrentChat() {
+			return {
+				id: getAdapterById(this.platform).getCurrentChatId() || `${this.platform}_dom_${Date.now()}`,
+				platform: this.platform,
+				title: extractCurrentChatTitle(),
+				url: window.location.href,
+				messages: extractMessagesFromDOM(this.platform),
+				exportedAt: /* @__PURE__ */ new Date()
+			};
+		}
+		_exportCurrent(format, codeOnly) {
+			const chat = this._extractCurrentChat();
+			if (!chat.messages.length) {
+				alert("No chat content found on this page yet.");
+				return;
+			}
+			exportChats([chat], {
 				format,
 				codeOnly,
 				innerFormat: "md",
-				bundleName: chatData.title
+				bundleName: chat.title
 			});
 		}
-		async _carryChatForward(targetPlatform) {
-			const chatData = this._extractChatFromDOM();
-			if (!chatData || chatData.messages.length === 0) {
+		async _carryForward(targetPlatform) {
+			const chat = this._extractCurrentChat();
+			if (!chat.messages.length) {
 				alert("No messages found on this page to hand off yet.");
 				return;
 			}
-			const packed = packConversationContext(chatData, {
+			const packed = packConversationContext(chat, {
 				targetPlatform,
 				maxTurns: 12,
 				maxTokens: 2500
@@ -8546,18 +8823,61 @@
 			}
 			window.open(getHandoffTargetUrl(targetPlatform), "_blank", "noopener");
 		}
-		_extractChatFromDOM() {
-			const adapter = getAdapterById(this.platform);
-			const title = extractCurrentChatTitle();
+		async _addCurrentToFolder(folderId) {
+			const chatId = getAdapterById(this.platform).getCurrentChatId();
+			if (!chatId) {
+				alert("Open a conversation first.");
+				return;
+			}
 			const messages = extractMessagesFromDOM(this.platform);
-			return {
-				id: adapter.getCurrentChatId() || `${this.platform}_dom_${Date.now()}`,
+			await upsertChat({
+				id: chatId,
 				platform: this.platform,
-				title,
+				title: extractCurrentChatTitle(),
 				url: window.location.href,
-				messages,
-				exportedAt: /* @__PURE__ */ new Date()
-			};
+				messages: messages.length > 0 ? messages : null,
+				folderId,
+				updatedAt: /* @__PURE__ */ new Date()
+			});
+			await moveChatToFolder(chatId, folderId);
+		}
+		async _exportFolderZip(folderId, folderName) {
+			const chats = await getChatsInFolder(folderId);
+			if (!chats.length) {
+				alert("No chats inside this folder yet.");
+				return;
+			}
+			exportChats(chats.map((c) => chatRecordToExportable(c)), {
+				format: "zip",
+				innerFormat: "md",
+				bundleName: folderName || "folder_export"
+			});
+		}
+		async _toggleTagOnCurrent(tagName) {
+			const chatId = getAdapterById(this.platform).getCurrentChatId();
+			if (!chatId) {
+				alert("Open a conversation first.");
+				return;
+			}
+			const existing = (await getAllChats(this.platform)).find((c) => c.id === chatId);
+			const current = new Set(Array.isArray(existing?.tags) ? existing.tags : []);
+			if (current.has(tagName)) current.delete(tagName);
+			else current.add(tagName);
+			const next = Array.from(current);
+			const domMessages = existing?.messages?.length ? null : extractMessagesFromDOM(this.platform);
+			await upsertChat({
+				id: chatId,
+				platform: this.platform,
+				title: existing?.title || extractCurrentChatTitle(),
+				url: existing?.url || window.location.href,
+				messages: domMessages && domMessages.length > 0 ? domMessages : null,
+				tags: next,
+				updatedAt: /* @__PURE__ */ new Date()
+			});
+			await setChatTags(chatId, next);
+		}
+		_esc(str) {
+			return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 		}
 	};
 	//#endregion
@@ -8583,8 +8903,17 @@
 		if (sidebar) console.log("[AI Toolbox] Sidebar found:", sidebar.tagName, (sidebar.className || "").toString().slice(0, 60));
 		else console.warn("[AI Toolbox] No sidebar found — injecting as floating panel");
 		const { host, shadowRoot } = createShadowHost(Boolean(sidebar));
-		if (sidebar) sidebar.insertBefore(host, sidebar.firstChild);
-		else {
+		if (sidebar) {
+			const topOffset = {
+				grok: "52px",
+				claude: "48px",
+				gemini: "8px",
+				chatgpt: "8px"
+			}[platform] || "8px";
+			host.style.marginTop = topOffset;
+			const innerVertical = platform === "gemini" ? sidebar.querySelector("div[class*=\"overflow\"], ul, nav") || sidebar : sidebar;
+			innerVertical.insertBefore(host, innerVertical.firstChild);
+		} else {
 			host.style.cssText = `
       position: fixed;
       bottom: 80px;
@@ -8604,7 +8933,7 @@
 		const sidebarUI = new SidebarUI(shadowRoot, platform);
 		safeRun("SearchModal", () => new SearchModal(shadowRoot));
 		safeRun("PromptMenu", () => new PromptMenu(shadowRoot, platform));
-		safeRun("ExportButton", () => new ExportButton(shadowRoot, platform));
+		safeRun("SideDrawer", () => new SideDrawer(platform));
 		await sidebarUI.render();
 		syncMetadataBridge();
 		console.log(`[AI Toolbox] UI rendered on ${activeAdapter.displayName}`);
@@ -8637,7 +8966,8 @@
 			if (!document.contains(host)) {
 				const nextSidebar = await waitForSidebar(activeAdapter, 3e3);
 				if (nextSidebar) {
-					nextSidebar.insertBefore(host, nextSidebar.firstChild);
+					const innerVertical = platform === "gemini" ? nextSidebar.querySelector("div[class*=\"overflow\"], ul, nav") || nextSidebar : nextSidebar;
+					innerVertical.insertBefore(host, innerVertical.firstChild);
 					await sidebarUI.render();
 				}
 			}

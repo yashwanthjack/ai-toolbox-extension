@@ -13,7 +13,7 @@ import { upsertChat, syncMetadataBridge } from '../db/db.js';
 import { SidebarUI } from './ui/sidebar.js';
 import { SearchModal } from './ui/search-modal.js';
 import { PromptMenu } from './ui/prompt-menu.js';
-import { ExportButton } from './ui/export-btn.js';
+import { SideDrawer } from './ui/side-drawer.js';
 import shadowCSS from '../styles/shadow.css?inline';
 
 const adapter = resolveAdapterByHost(window.location.hostname);
@@ -34,6 +34,7 @@ async function init(activeAdapter) {
     return;
   }
 
+  const useInlineLeftSidebar = true;
   const sidebar = await waitForSidebar(activeAdapter, 10000);
   if (sidebar) {
     console.log('[AI Toolbox] Sidebar found:', sidebar.tagName, (sidebar.className || '').toString().slice(0, 60));
@@ -44,7 +45,21 @@ async function init(activeAdapter) {
   const { host, shadowRoot } = createShadowHost(Boolean(sidebar));
 
   if (sidebar) {
-    sidebar.insertBefore(host, sidebar.firstChild);
+    // Clear each platform's own fixed/absolute top-left header controls (e.g. Grok search icon, Claude rail header).
+    const topOffsetMap = {
+      grok: '52px',
+      claude: '48px',
+      gemini: '8px',
+      chatgpt: '8px',
+    };
+    const topOffset = topOffsetMap[platform] || '8px';
+    host.style.marginTop = topOffset;
+
+    const innerVertical =
+      platform === 'gemini'
+        ? sidebar.querySelector('div[class*="overflow"], ul, nav') || sidebar
+        : sidebar;
+    innerVertical.insertBefore(host, innerVertical.firstChild);
   } else {
     host.style.cssText = `
       position: fixed;
@@ -69,11 +84,11 @@ async function init(activeAdapter) {
   const sidebarUI = new SidebarUI(shadowRoot, platform);
   const searchModal = safeRun('SearchModal', () => new SearchModal(shadowRoot));
   const promptMenu = safeRun('PromptMenu', () => new PromptMenu(shadowRoot, platform));
-  const exportBtn = safeRun('ExportButton', () => new ExportButton(shadowRoot, platform));
+  const sideDrawer = safeRun('SideDrawer', () => new SideDrawer(platform));
 
   void searchModal;
   void promptMenu;
-  void exportBtn;
+  void sideDrawer;
 
   await sidebarUI.render();
   // Immediately mirror existing IndexedDB chats (e.g. after reinstall) to popup/storage.local
@@ -111,12 +126,16 @@ async function init(activeAdapter) {
   // Signal MAIN world interceptor to flush any chats captured before document_idle
   window.dispatchEvent(new CustomEvent('at_injector_ready'));
 
-  // Re-attach sidebar if SPA rerenders replace the DOM node
+  // Re-attach inline sidebar if SPA rerenders replace the DOM node.
   const sidebarObserver = new MutationObserver(async () => {
     if (!document.contains(host)) {
       const nextSidebar = await waitForSidebar(activeAdapter, 3000);
       if (nextSidebar) {
-        nextSidebar.insertBefore(host, nextSidebar.firstChild);
+        const innerVertical =
+          platform === 'gemini'
+            ? nextSidebar.querySelector('div[class*="overflow"], ul, nav') || nextSidebar
+            : nextSidebar;
+        innerVertical.insertBefore(host, innerVertical.firstChild);
         await sidebarUI.render();
       }
     }

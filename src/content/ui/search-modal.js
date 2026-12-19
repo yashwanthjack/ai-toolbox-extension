@@ -148,9 +148,18 @@ export class SearchModal {
           <div class="at-search-empty" id="at-search-placeholder">
             Type to search titles, tags, and messages locally.<br>
             <span class="at-search-hint">
-              ${status.chatCount} chats &amp; ${status.messageCount} messages indexed locally · Tab to switch AI · Enter to jump
+              ${status.chatCount} chats &amp; ${status.messageCount} messages indexed
             </span>
           </div>
+        </div>
+        <div class="at-search-footer">
+          <span class="at-kbd-group">
+            <span><kbd class="at-kbd">↑↓</kbd> navigate</span>
+            <span><kbd class="at-kbd">↵</kbd> open</span>
+            <span><kbd class="at-kbd">tab</kbd> switch ai</span>
+            <span><kbd class="at-kbd">esc</kbd> close</span>
+          </span>
+          <span class="at-local-indicator"><span class="at-local-dot"></span>local</span>
         </div>
       </div>
     `;

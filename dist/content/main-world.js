@@ -8,6 +8,8 @@
 	* extract chat data, and dispatch it to the ISOLATED content script.
 	*/
 	(function patchFetch() {
+		const host = window.location.hostname;
+		if (!(host === "chatgpt.com" || host.endsWith(".chatgpt.com") || host === "claude.ai" || host.endsWith(".claude.ai"))) return;
 		const originalFetch = window.fetch;
 		let authToken = null;
 		let hasStartedSync = false;

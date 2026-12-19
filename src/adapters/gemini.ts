@@ -4,10 +4,11 @@ import type { PlatformAdapter } from './types';
 const meta = PLATFORM_META.gemini;
 
 const SIDEBAR_SELECTORS = [
-  'bard-sidenav',
   'side-navigation-content',
+  '.overflow-container',
   'nav[aria-label*="conversation" i]',
   'nav[aria-label*="chat" i]',
+  'bard-sidenav',
   'aside',
 ] as const;
 
