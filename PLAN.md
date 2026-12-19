@@ -53,9 +53,9 @@ src/
 - [x] Bulk export pipeline (`src/export/zip.ts`, `src/export/exporter.ts`, `export-btn.js`) — Markdown, JSON, TXT, ZIP + code/artifact extraction filter.
 
 ### Milestone 3: Context Handoff & Prompt Snippets
-- [ ] `//` slash-trigger prompt library with `{{placeholder}}` interpolation across all 4 composers.
-- [ ] "Carry Chat Forward" context packer (formatted summary/transcript handoff between AIs).
-- [ ] Opt-in encrypted metadata sync (using `syncMeta` table) + settings/privacy disclosure screen.
+- [x] `//` slash-trigger prompt library (`src/content/ui/prompt-menu.js`, `src/prompts/variables.ts`) with `{{placeholder}}` / `{{var=default}}` interpolation across all 4 composers.
+- [x] "Carry Chat Forward" context packer (`src/handoff/packer.ts`, `export-btn.js`) — formatted recent-transcript handoff between ChatGPT, Claude, Gemini, and Grok.
+- [x] Opt-in encrypted metadata sync (`src/sync/crypto-sync.ts`, WebCrypto AES-GCM-256 + `syncMeta` table) + settings/privacy disclosure screen in `popup.html`.
 
 ### Milestone 4: Packaging & Store Readiness
 - [ ] Error boundaries and graceful selector-fallback handling when AI UIs update.

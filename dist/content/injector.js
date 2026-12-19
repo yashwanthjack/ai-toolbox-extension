@@ -8055,11 +8055,43 @@
 		}
 	};
 	//#endregion
+	//#region src/prompts/variables.ts
+	var VAR_RE = /\{\{\s*([a-zA-Z0-9_.-]+)(?:\s*=\s*([^}]*))?\s*\}\}/g;
+	/** Extract unique placeholder variables in order of first appearance. */
+	function parsePromptVariables(template) {
+		if (!template) return [];
+		const seen = /* @__PURE__ */ new Set();
+		const vars = [];
+		VAR_RE.lastIndex = 0;
+		let match;
+		while ((match = VAR_RE.exec(template)) !== null) {
+			const name = match[1].trim();
+			if (!name || seen.has(name)) continue;
+			seen.add(name);
+			vars.push({
+				name,
+				defaultValue: match[2] !== void 0 ? match[2].trim() : ""
+			});
+		}
+		return vars;
+	}
+	/** Replace `{{var}}` and `{{var=default}}` tokens with provided values. */
+	function interpolatePrompt(template, values) {
+		if (!template) return "";
+		return template.replace(VAR_RE, (_full, rawName, rawDefault) => {
+			const name = rawName.trim();
+			const fallback = rawDefault !== void 0 ? rawDefault.trim() : "";
+			const provided = values[name];
+			if (provided !== void 0 && provided.length > 0) return provided;
+			return fallback;
+		});
+	}
+	//#endregion
 	//#region src/content/ui/prompt-menu.js
 	/**
-	* Prompt Library — // Slash Trigger
-	* Watches the active chat box for "//" using a global document keyup listener
-	* to bypass React event handling inside contenteditable elements.
+	* Prompt Library — // Slash Trigger with `{{variable}}` Interpolation
+	* Mounted in a document.body portal Shadow DOM so it works cleanly above
+	* ChatGPT, Claude, Gemini, and Grok composers.
 	*/
 	var PromptMenu = class {
 		constructor(shadowRoot, platform) {
@@ -8071,23 +8103,43 @@
 			this.filteredPrompts = [];
 			this.triggerEl = null;
 			this.slashStart = -1;
+			this.slashLength = 2;
 			this._watchInputs();
+		}
+		_getPortalShadow() {
+			let host = document.getElementById("at-prompt-portal-root");
+			if (!host) {
+				host = document.createElement("div");
+				host.id = "at-prompt-portal-root";
+				document.body.appendChild(host);
+				const shadow = host.attachShadow({ mode: "open" });
+				const style = document.createElement("style");
+				style.textContent = shadow_default;
+				shadow.appendChild(style);
+			}
+			return host.shadowRoot;
 		}
 		_watchInputs() {
 			document.addEventListener("keyup", (e) => {
+				if ([
+					"ArrowDown",
+					"ArrowUp",
+					"Enter",
+					"Escape"
+				].includes(e.key) && this.isOpen) return;
 				const activeEl = document.activeElement;
 				if (!activeEl) return;
 				if (!(activeEl.id === "prompt-textarea" || activeEl.getAttribute("contenteditable") === "true" || activeEl.tagName === "TEXTAREA")) return;
 				const text = activeEl.contentEditable === "true" ? activeEl.innerText || activeEl.textContent || "" : activeEl.value || "";
-				const slashMatch = text.match(/\/\/(\w*)$/);
+				const slashMatch = text.match(/\/\/([^\s/]*)$/);
 				if (slashMatch) {
 					this.triggerEl = activeEl;
-					this.slashStart = text.length - slashMatch[0].length;
+					this.slashLength = slashMatch[0].length;
+					this.slashStart = text.length - this.slashLength;
 					if (!this.isOpen) this._openMenu(activeEl, slashMatch[1]);
 				} else if (this.isOpen && !text.includes("//")) this.close();
 			});
 		}
-		_bindInput(input) {}
 		async _openMenu(inputEl, filter) {
 			this.isOpen = true;
 			this.prompts = await getPrompts();
@@ -8096,198 +8148,303 @@
 			this._renderMenu(inputEl);
 		}
 		_filterPrompts(query) {
-			const q = query.toLowerCase();
-			this.filteredPrompts = q ? this.prompts.filter((p) => p.title.toLowerCase().includes(q) || p.body.toLowerCase().includes(q)) : this.prompts;
+			const q = (query || "").toLowerCase();
+			this.filteredPrompts = q ? this.prompts.filter((p) => p.title.toLowerCase().includes(q) || p.body.toLowerCase().includes(q) || Array.isArray(p.tags) && p.tags.some((t) => t.toLowerCase().includes(q))) : this.prompts;
+		}
+		_renderListItems() {
+			return this.filteredPrompts.map((p, i) => {
+				const vars = parsePromptVariables(p.body);
+				const varBadge = vars.length > 0 ? `<span class="at-result-tag">${vars.length} ${vars.length === 1 ? "var" : "vars"}</span>` : "";
+				return `
+          <div class="at-prompt-item ${i === this.selectedIndex ? "at-selected" : ""}" data-index="${i}">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <div class="at-prompt-title">${this._esc(p.title)}</div>
+              ${varBadge}
+            </div>
+            <div class="at-prompt-preview">${this._esc(p.body.slice(0, 64))}${p.body.length > 64 ? "…" : ""}</div>
+          </div>
+        `;
+			}).join("");
 		}
 		_renderMenu(inputEl) {
-			this._removeMenu();
+			const portalShadow = this._getPortalShadow();
+			portalShadow.getElementById("at-prompt-menu")?.remove();
 			const rect = inputEl.getBoundingClientRect();
 			const menu = document.createElement("div");
 			menu.className = "at-prompt-menu";
 			menu.id = "at-prompt-menu";
 			menu.style.cssText = `
       position: fixed;
-      left: ${Math.max(20, rect.left)}px;
-      bottom: ${window.innerHeight - rect.top + 16}px;
-      z-index: 999998;
+      left: ${Math.max(16, Math.min(rect.left, window.innerWidth - 340))}px;
+      bottom: ${Math.max(16, window.innerHeight - rect.top + 12)}px;
+      z-index: 2147483647;
     `;
 			if (this.filteredPrompts.length === 0) menu.innerHTML = `
         <div class="at-prompt-search">
           <span class="at-prompt-search-icon">✨</span>
           <input class="at-prompt-search-input" placeholder="// No prompts saved yet..." readonly />
         </div>
-        <div class="at-search-empty" style="padding:16px;font-size:12px;color:#8888a0;">
-          Add prompts in your extension popup first!
+        <div class="at-search-empty" style="padding:16px;font-size:12px;">
+          Add prompt snippets in the AI Toolbox popup (use {{variable}} or {{tone=concise}}).
         </div>
       `;
 			else menu.innerHTML = `
         <div class="at-prompt-search">
           <span class="at-prompt-search-icon">✨</span>
-          <input class="at-prompt-search-input" id="at-prompt-filter" placeholder="Filter prompts..." />
+          <input class="at-prompt-search-input" id="at-prompt-filter" placeholder="Filter prompts… (↑/↓ Enter Esc)" />
         </div>
         <div class="at-prompt-list" id="at-prompt-list">
-          ${this.filteredPrompts.map((p, i) => `
-            <div class="at-prompt-item ${i === 0 ? "at-selected" : ""}" data-index="${i}">
-              <div class="at-prompt-title">${this._esc(p.title)}</div>
-              <div class="at-prompt-preview">${this._esc(p.body.slice(0, 60))}${p.body.length > 60 ? "…" : ""}</div>
-            </div>
-          `).join("")}
+          ${this._renderListItems()}
         </div>
       `;
-			this.shadow.appendChild(menu);
+			portalShadow.appendChild(menu);
 			const filterInput = menu.querySelector("#at-prompt-filter");
 			filterInput?.focus();
 			menu.addEventListener("mousedown", (e) => e.stopPropagation());
 			filterInput?.addEventListener("input", (e) => {
 				this._filterPrompts(e.target.value);
+				this.selectedIndex = 0;
 				const list = menu.querySelector("#at-prompt-list");
-				if (list) {
-					list.innerHTML = this.filteredPrompts.map((p, i) => `
-          <div class="at-prompt-item ${i === 0 ? "at-selected" : ""}" data-index="${i}">
-            <div class="at-prompt-title">${this._esc(p.title)}</div>
-            <div class="at-prompt-preview">${this._esc(p.body.slice(0, 60))}${p.body.length > 60 ? "…" : ""}</div>
-          </div>
-        `).join("");
-					this.selectedIndex = 0;
+				if (list) list.innerHTML = this._renderListItems();
+			});
+			filterInput?.addEventListener("keydown", (e) => {
+				e.stopPropagation();
+				if (e.key === "ArrowDown") {
+					e.preventDefault();
+					if (this.filteredPrompts.length === 0) return;
+					this.selectedIndex = Math.min(this.selectedIndex + 1, this.filteredPrompts.length - 1);
+					this._updateSelection(portalShadow);
+				} else if (e.key === "ArrowUp") {
+					e.preventDefault();
+					if (this.filteredPrompts.length === 0) return;
+					this.selectedIndex = Math.max(this.selectedIndex - 1, 0);
+					this._updateSelection(portalShadow);
+				} else if (e.key === "Enter") {
+					e.preventDefault();
+					const chosen = this.filteredPrompts[this.selectedIndex];
+					if (chosen) this._injectPrompt(chosen);
+				} else if (e.key === "Escape") {
+					e.preventDefault();
+					this.close();
+					this.triggerEl?.focus();
 				}
 			});
 			menu.addEventListener("click", (e) => {
 				const item = e.target.closest(".at-prompt-item");
-				if (item) {
-					const idx = parseInt(item.dataset.index);
-					this.selectedIndex = idx;
-					this._injectPrompt(this.filteredPrompts[idx]);
-				}
+				if (!item) return;
+				const idx = parseInt(item.dataset.index, 10);
+				this.selectedIndex = idx;
+				this._injectPrompt(this.filteredPrompts[idx]);
 			});
+			const onOutside = (e) => {
+				if (!e.composedPath().includes(menu) && e.target !== inputEl) {
+					this.close();
+					document.removeEventListener("mousedown", onOutside, true);
+				}
+			};
 			setTimeout(() => {
-				document.addEventListener("click", (e) => {
-					if (!menu.contains(e.target) && e.target !== inputEl) this.close();
-				}, { once: true });
-			}, 100);
+				document.addEventListener("mousedown", onOutside, true);
+			}, 50);
 		}
 		async _injectPrompt(prompt) {
 			if (!prompt || !this.triggerEl) return;
+			const targetEl = this.triggerEl;
+			const slashStart = this.slashStart;
+			const slashLength = this.slashLength;
 			this.close();
+			const vars = parsePromptVariables(prompt.body);
 			let body = prompt.body;
-			const vars = [...body.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]);
 			if (vars.length > 0) {
 				const filled = await this._fillVariables(vars);
-				if (!filled) return;
-				for (const [varName, value] of Object.entries(filled)) body = body.replaceAll(`{{${varName}}}`, value);
+				if (!filled) {
+					targetEl.focus();
+					return;
+				}
+				body = interpolatePrompt(prompt.body, filled);
 			}
-			if (this.triggerEl.contentEditable === "true") {
-				const text = this.triggerEl.textContent || "";
-				this.triggerEl.textContent = text.slice(0, this.slashStart) + body + text.slice(this.slashStart);
+			if (targetEl.contentEditable === "true") {
+				const text = targetEl.innerText || targetEl.textContent || "";
+				const before = slashStart >= 0 ? text.slice(0, slashStart) : text.replace(/\/\/[^\s/]*$/, "");
+				const after = slashStart >= 0 ? text.slice(slashStart + slashLength) : "";
+				targetEl.textContent = `${before}${body}${after}`;
 			} else {
-				const val = this.triggerEl.value || "";
-				const end = this.triggerEl.selectionStart || val.length;
-				this.triggerEl.value = val.slice(0, this.slashStart) + body + val.slice(end);
+				const val = targetEl.value || "";
+				const before = slashStart >= 0 ? val.slice(0, slashStart) : val.replace(/\/\/[^\s/]*$/, "");
+				const after = slashStart >= 0 ? val.slice(slashStart + slashLength) : "";
+				targetEl.value = `${before}${body}${after}`;
 			}
-			this.triggerEl.dispatchEvent(new Event("input", { bubbles: true }));
-			this.triggerEl.focus();
+			targetEl.dispatchEvent(new Event("input", { bubbles: true }));
+			targetEl.focus();
 			await incrementPromptUsage(prompt.id);
 		}
-		_fillVariables(varNames) {
+		_fillVariables(vars) {
 			return new Promise((resolve) => {
+				const portalShadow = this._getPortalShadow();
+				portalShadow.querySelector(".at-var-dialog")?.remove();
 				const dialog = document.createElement("div");
 				dialog.className = "at-var-dialog";
 				dialog.innerHTML = `
         <div class="at-var-dialog-box">
-          <div class="at-var-dialog-title">Fill in variables</div>
-          ${varNames.map((v) => `
-            <div class="at-var-dialog-label">{{${v}}}</div>
-            <input class="at-var-dialog-input" data-var="${v}" placeholder="Enter value for ${v}..." />
+          <div class="at-var-dialog-title">Fill in prompt variables</div>
+          ${vars.map((v) => `
+            <div class="at-var-dialog-label">{{${this._esc(v.name)}}}${v.defaultValue ? ` <span style="opacity:0.6">(default: ${this._esc(v.defaultValue)})</span>` : ""}</div>
+            <input class="at-var-dialog-input" data-var="${this._esc(v.name)}" value="${this._esc(v.defaultValue)}" placeholder="Enter value for ${this._esc(v.name)}..." />
           `).join("")}
           <div class="at-var-dialog-actions">
-            <button class="at-btn at-btn-ghost" id="at-var-cancel">Cancel</button>
-            <button class="at-btn at-btn-primary" id="at-var-confirm">Insert Prompt</button>
+            <button type="button" class="at-btn at-btn-ghost" id="at-var-cancel">Cancel</button>
+            <button type="button" class="at-btn at-btn-primary" id="at-var-confirm">Insert Prompt</button>
           </div>
         </div>
       `;
-				this.shadow.appendChild(dialog);
+				portalShadow.appendChild(dialog);
 				dialog.querySelector(".at-var-dialog-input")?.focus();
 				const done = (commit) => {
-					dialog.remove();
-					if (!commit) {
-						resolve(null);
-						return;
-					}
 					const result = {};
-					dialog.querySelectorAll("[data-var]").forEach((el) => {
+					if (commit) dialog.querySelectorAll("[data-var]").forEach((el) => {
 						result[el.dataset.var] = el.value;
 					});
-					resolve(result);
+					dialog.remove();
+					resolve(commit ? result : null);
 				};
 				dialog.querySelector("#at-var-confirm")?.addEventListener("click", () => done(true));
 				dialog.querySelector("#at-var-cancel")?.addEventListener("click", () => done(false));
 				dialog.addEventListener("keydown", (e) => {
-					if (e.key === "Enter") done(true);
-					if (e.key === "Escape") done(false);
+					e.stopPropagation();
+					if (e.key === "Enter") {
+						e.preventDefault();
+						done(true);
+					}
+					if (e.key === "Escape") {
+						e.preventDefault();
+						done(false);
+					}
 				});
 			});
 		}
-		_updateSelection() {
-			this.shadow.querySelectorAll(".at-prompt-item").forEach((el, i) => {
+		_updateSelection(portalShadow) {
+			portalShadow.querySelectorAll(".at-prompt-item").forEach((el, i) => {
 				el.classList.toggle("at-selected", i === this.selectedIndex);
 				if (i === this.selectedIndex) el.scrollIntoView({ block: "nearest" });
 			});
 		}
 		close() {
 			this.isOpen = false;
-			this._removeMenu();
-		}
-		_removeMenu() {
-			this.shadow.getElementById("at-prompt-menu")?.remove();
+			(document.getElementById("at-prompt-portal-root")?.shadowRoot)?.getElementById("at-prompt-menu")?.remove();
 		}
 		_esc(str) {
 			return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 		}
 	};
 	//#endregion
+	//#region src/handoff/packer.ts
+	/** Fast local token estimate (~4 characters per token for English/code). */
+	function estimateTokens(text) {
+		if (!text) return 0;
+		return Math.ceil(text.length / 4);
+	}
+	/**
+	* Pack recent conversation context into a structured Markdown handoff prompt
+	* ("Carry Chat Forward") so users can seamlessly continue a thread on another AI.
+	*/
+	function packConversationContext(chat, options = {}) {
+		const maxTurns = Math.max(1, options.maxTurns ?? 12);
+		const maxTokens = Math.max(200, options.maxTokens ?? 2500);
+		const sourceName = PLATFORM_META[chat.platform]?.displayName || chat.platform;
+		const targetName = options.targetPlatform ? PLATFORM_META[options.targetPlatform]?.displayName || options.targetPlatform : "another AI";
+		const validMessages = (chat.messages || []).filter((m) => typeof m?.content === "string" && m.content.trim().length > 0);
+		const totalTurns = validMessages.length;
+		const recentSlice = validMessages.slice(-maxTurns);
+		const headerLines = [
+			`# Context Handoff: ${chat.title || "Untitled Conversation"}`,
+			"",
+			`I am continuing a conversation started in **${sourceName}** here in **${targetName}**.`,
+			chat.url ? `Original thread: ${chat.url}` : "",
+			"",
+			"## Recent Transcript",
+			""
+		].filter((line, idx, arr) => !(line === "" && arr[idx - 1] === ""));
+		const footerLines = [
+			"## Next Step",
+			options.nextStepNote?.trim() || "Please absorb the context above and acknowledge briefly so we can continue from where we left off.",
+			""
+		];
+		const header = headerLines.join("\n");
+		const footer = footerLines.join("\n");
+		const budgetForBody = Math.max(100, maxTokens - estimateTokens(header) - estimateTokens(footer));
+		const selectedBlocks = [];
+		let usedTokens = 0;
+		for (let i = recentSlice.length - 1; i >= 0; i--) {
+			const msg = recentSlice[i];
+			const roleLabel = msg.role === "user" ? "User" : msg.role === "assistant" ? sourceName : String(msg.role || "Note");
+			const block = `### ${roleLabel}\n${msg.content.trim()}\n\n`;
+			const blockTokens = estimateTokens(block);
+			if (selectedBlocks.length > 0 && usedTokens + blockTokens > budgetForBody) break;
+			if (blockTokens > budgetForBody && selectedBlocks.length === 0) {
+				const charCap = budgetForBody * 4;
+				selectedBlocks.unshift(`### ${roleLabel}\n${msg.content.trim().slice(0, charCap)}…\n\n`);
+				usedTokens = budgetForBody;
+				break;
+			}
+			selectedBlocks.unshift(block);
+			usedTokens += blockTokens;
+		}
+		const truncated = selectedBlocks.length < totalTurns;
+		const text = `${header}${truncated ? `_Showing the most recent ${selectedBlocks.length} of ${totalTurns} messages to fit within ~${maxTokens} tokens._\n\n` : ""}${selectedBlocks.join("")}---\n\n${footer}`;
+		return {
+			text,
+			includedTurns: selectedBlocks.length,
+			totalTurns,
+			estimatedTokens: estimateTokens(text),
+			truncated
+		};
+	}
+	function getHandoffTargetUrl(platform) {
+		return PLATFORM_META[platform]?.origin || "https://chatgpt.com";
+	}
+	//#endregion
 	//#region src/content/ui/export-btn.js
 	/**
-	* Export Button — injected into the active AI platform's chat toolbar.
-	* Supports Markdown (.md), JSON (.json), Plain Text (.txt), ZIP (.zip),
-	* and Code/Artifacts extraction across ChatGPT, Claude, Gemini, and Grok.
-	* 100% local — no server involved.
+	* Floating Export & "Carry Chat Forward" Pill
+	* Mounted in a document.body Portal Shadow DOM so it works reliably on
+	* ChatGPT, Claude, Gemini, and Grok regardless of top-bar DOM changes.
 	*/
 	var ExportButton = class {
 		constructor(shadowRoot, platform) {
 			this.shadow = shadowRoot;
 			this.platform = platform;
-			this._watchForToolbar();
+			this._mountPortal();
 		}
-		_watchForToolbar() {
-			new MutationObserver(() => this._tryMount()).observe(document.body, {
-				childList: true,
-				subtree: true
-			});
-			this._tryMount();
+		_getPortalShadow() {
+			let host = document.getElementById("at-export-portal-root");
+			if (!host) {
+				host = document.createElement("div");
+				host.id = "at-export-portal-root";
+				document.body.appendChild(host);
+				const shadow = host.attachShadow({ mode: "open" });
+				const style = document.createElement("style");
+				style.textContent = shadow_default;
+				shadow.appendChild(style);
+			}
+			return host.shadowRoot;
 		}
-		_tryMount() {
-			if (document.getElementById("at-export-wrapper")) return;
-			const toolbar = this._findToolbar();
-			if (!toolbar) return;
-			this._mount(toolbar);
-		}
-		_findToolbar() {
-			return document.querySelector("main .sticky.top-0 .flex.items-center.gap-2") || document.querySelector("header.sticky") || document.querySelector("[data-testid=\"conversation-turn-counter\"]")?.parentElement;
-		}
-		_mount(toolbar) {
+		_mountPortal() {
+			const portalShadow = this._getPortalShadow();
+			if (portalShadow.getElementById("at-export-wrapper")) return;
 			const wrapper = document.createElement("div");
 			wrapper.id = "at-export-wrapper";
-			wrapper.style.cssText = "position:relative; display:inline-block;";
+			wrapper.style.cssText = "position:fixed; right:20px; bottom:20px; z-index:2147483640;";
 			const btn = document.createElement("button");
 			btn.className = "at-export-btn";
 			btn.id = "at-export-btn";
 			btn.type = "button";
-			btn.innerHTML = `<span>⬇️</span> Export`;
+			btn.style.cssText = "box-shadow:0 8px 24px rgba(0,0,0,0.45);";
+			btn.innerHTML = `<span>⬇️</span> Export / Carry`;
 			btn.addEventListener("click", (e) => {
 				e.stopPropagation();
 				this._toggleDropdown(wrapper);
 			});
 			wrapper.appendChild(btn);
-			toolbar.appendChild(wrapper);
+			portalShadow.appendChild(wrapper);
 		}
 		_toggleDropdown(wrapper) {
 			const existing = wrapper.querySelector(".at-export-dropdown");
@@ -8297,6 +8454,7 @@
 			}
 			const dropdown = document.createElement("div");
 			dropdown.className = "at-export-dropdown";
+			dropdown.style.cssText = "top:auto; bottom:calc(100% + 8px); right:0; width:215px;";
 			dropdown.innerHTML = `
       <div class="at-export-option" data-format="md">📝 Markdown (.md)</div>
       <div class="at-export-option" data-format="json">🧾 JSON (.json)</div>
@@ -8304,17 +8462,35 @@
       <div class="at-export-option" data-format="zip">🗂 ZIP Bundle (.zip)</div>
       <div class="at-context-separator"></div>
       <div class="at-export-option" data-format="md" data-code-only="true">💻 Code &amp; Artifacts (.md)</div>
+      <div class="at-context-separator"></div>
+      ${ALL_PLATFORMS.filter((id) => id !== this.platform).map((id) => `<div class="at-export-option" data-handoff="${id}">🚀 Carry to ${PLATFORM_META[id].displayName}</div>`).join("")}
     `;
-			dropdown.addEventListener("click", (e) => {
+			const closeDropdown = () => {
+				dropdown.remove();
+				document.removeEventListener("mousedown", onOutside, true);
+			};
+			const onOutside = (e) => {
+				if (!e.composedPath().includes(wrapper)) closeDropdown();
+			};
+			dropdown.addEventListener("click", async (e) => {
+				e.stopPropagation();
+				const handoffTarget = e.target.closest("[data-handoff]")?.dataset.handoff;
+				if (handoffTarget) {
+					closeDropdown();
+					await this._carryChatForward(handoffTarget);
+					return;
+				}
 				const opt = e.target.closest("[data-format]");
 				if (!opt) return;
 				const format = opt.dataset.format;
 				const codeOnly = opt.dataset.codeOnly === "true";
-				dropdown.remove();
+				closeDropdown();
 				this._exportCurrentChat(format, codeOnly);
 			});
 			wrapper.appendChild(dropdown);
-			document.addEventListener("click", () => dropdown.remove(), { once: true });
+			setTimeout(() => {
+				document.addEventListener("mousedown", onOutside, true);
+			}, 0);
 		}
 		_exportCurrentChat(format, codeOnly = false) {
 			const chatData = this._extractChatFromDOM();
@@ -8328,6 +8504,30 @@
 				innerFormat: "md",
 				bundleName: chatData.title
 			});
+		}
+		async _carryChatForward(targetPlatform) {
+			const chatData = this._extractChatFromDOM();
+			if (!chatData || chatData.messages.length === 0) {
+				alert("No messages found on this page to hand off yet.");
+				return;
+			}
+			const packed = packConversationContext(chatData, {
+				targetPlatform,
+				maxTurns: 12,
+				maxTokens: 2500
+			});
+			try {
+				await navigator.clipboard.writeText(packed.text);
+			} catch {
+				const ta = document.createElement("textarea");
+				ta.value = packed.text;
+				ta.style.cssText = "position:fixed;opacity:0;";
+				document.body.appendChild(ta);
+				ta.select();
+				document.execCommand("copy");
+				ta.remove();
+			}
+			window.open(getHandoffTargetUrl(targetPlatform), "_blank", "noopener");
 		}
 		_extractChatFromDOM() {
 			const adapter = getAdapterById(this.platform);

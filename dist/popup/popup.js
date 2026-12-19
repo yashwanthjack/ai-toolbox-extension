@@ -4025,6 +4025,7 @@ var db = new AIToolboxDB();
 //#region src/storage/repository.ts
 var META_STORAGE_KEY = "at_chats_meta";
 var FOLDERS_STORAGE_KEY = "at_folders";
+var TAGS_STORAGE_KEY = "at_tags";
 var PROMPTS_STORAGE_KEY = "at_prompts";
 async function getCrossOriginChatMeta() {
 	if (!hasStorageLocal()) return [];
@@ -4102,6 +4103,15 @@ async function deleteFolder(id) {
 	await db.folders.where("parentId").equals(id).modify({ parentId: null });
 	await db.chats.where("folderId").equals(id).modify({ folderId: null });
 }
+async function getTags() {
+	let list = [];
+	if (hasStorageLocal()) {
+		const res = await storageLocal.get([TAGS_STORAGE_KEY]);
+		if (Array.isArray(res[TAGS_STORAGE_KEY])) list = res[TAGS_STORAGE_KEY];
+	}
+	if (list.length === 0) list = await db.tags.toArray();
+	return list.sort((a, b) => a.name.localeCompare(b.name));
+}
 async function getPrompts() {
 	let list = [];
 	if (hasStorageLocal()) {
@@ -4174,6 +4184,147 @@ async function checkLimit(resource) {
 		allowed: count < limit,
 		count,
 		limit
+	};
+}
+//#endregion
+//#region src/sync/crypto-sync.ts
+var PBKDF2_ITERATIONS = 1e5;
+function bytesToBase64(bytes) {
+	let binary = "";
+	for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+	return btoa(binary);
+}
+function base64ToBytes(b64) {
+	const binary = atob(b64);
+	const out = new Uint8Array(binary.length);
+	for (let i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i);
+	return out;
+}
+async function deriveAesKey(passphrase, salt) {
+	const enc = new TextEncoder();
+	const baseKey = await crypto.subtle.importKey("raw", enc.encode(passphrase), "PBKDF2", false, ["deriveKey"]);
+	const saltCopy = new Uint8Array(salt.byteLength);
+	saltCopy.set(salt);
+	return crypto.subtle.deriveKey({
+		name: "PBKDF2",
+		salt: saltCopy.buffer,
+		iterations: PBKDF2_ITERATIONS,
+		hash: "SHA-256"
+	}, baseKey, {
+		name: "AES-GCM",
+		length: 256
+	}, false, ["encrypt", "decrypt"]);
+}
+/** Collect metadata-only payload (explicitly strips raw conversation bodies). */
+async function buildMetadataPayload() {
+	const [folders, tags, prompts, chats] = await Promise.all([
+		getFolders("all"),
+		getTags(),
+		getPrompts(),
+		getAllChats("all")
+	]);
+	const pinnedChats = chats.filter((c) => c.isPinned || c.folderId || c.tags && c.tags.length > 0).map((c) => ({
+		id: c.id,
+		platform: c.platform,
+		title: c.title,
+		url: c.url,
+		folderId: c.folderId ?? null,
+		tags: Array.isArray(c.tags) ? c.tags : []
+	}));
+	return {
+		schemaVersion: 1,
+		exportedAt: (/* @__PURE__ */ new Date()).toISOString(),
+		folders,
+		tags,
+		prompts,
+		pinnedChats
+	};
+}
+/** Encrypt metadata payload with WebCrypto AES-GCM-256 + PBKDF2-SHA256. */
+async function encryptMetadataPayload(payload, passphrase) {
+	if (!passphrase || passphrase.length < 6) throw new Error("Passphrase must be at least 6 characters.");
+	const salt = crypto.getRandomValues(/* @__PURE__ */ new Uint8Array(16));
+	const iv = crypto.getRandomValues(/* @__PURE__ */ new Uint8Array(12));
+	const key = await deriveAesKey(passphrase, salt);
+	const plaintext = new TextEncoder().encode(JSON.stringify(payload));
+	const encrypted = await crypto.subtle.encrypt({
+		name: "AES-GCM",
+		iv
+	}, key, plaintext);
+	return {
+		format: "ai-toolbox-encrypted-meta-v1",
+		cipher: "AES-GCM-256",
+		kdf: "PBKDF2-SHA256",
+		iterations: PBKDF2_ITERATIONS,
+		salt: bytesToBase64(salt),
+		iv: bytesToBase64(iv),
+		ciphertext: bytesToBase64(new Uint8Array(encrypted)),
+		createdAt: (/* @__PURE__ */ new Date()).toISOString()
+	};
+}
+/** Decrypt an encrypted metadata envelope back into structured metadata. */
+async function decryptMetadataEnvelope(envelope, passphrase) {
+	if (envelope?.format !== "ai-toolbox-encrypted-meta-v1") throw new Error("Unrecognized sync bundle format.");
+	const salt = base64ToBytes(envelope.salt);
+	const iv = base64ToBytes(envelope.iv);
+	const ciphertext = base64ToBytes(envelope.ciphertext);
+	const key = await deriveAesKey(passphrase, salt);
+	const ivCopy = new Uint8Array(iv.byteLength);
+	ivCopy.set(iv);
+	const ctCopy = new Uint8Array(ciphertext.byteLength);
+	ctCopy.set(ciphertext);
+	const decrypted = await crypto.subtle.decrypt({
+		name: "AES-GCM",
+		iv: ivCopy.buffer
+	}, key, ctCopy.buffer);
+	return JSON.parse(new TextDecoder().decode(decrypted));
+}
+async function exportEncryptedMetadataBundle(passphrase) {
+	const envelope = await encryptMetadataPayload(await buildMetadataPayload(), passphrase);
+	await setSetting("lastMetaSyncAt", envelope.createdAt);
+	const now = Date.now();
+	await db.syncMeta.put({
+		id: "bundle:metadata",
+		entityType: "chatMeta",
+		entityId: "metadata",
+		updatedAt: now,
+		lastSyncedAt: now,
+		dirty: false
+	});
+	return JSON.stringify(envelope, null, 2);
+}
+async function importEncryptedMetadataBundle(bundleJson, passphrase) {
+	const payload = await decryptMetadataEnvelope(JSON.parse(bundleJson), passphrase);
+	if (Array.isArray(payload.folders)) {
+		await db.folders.bulkPut(payload.folders);
+		if (typeof chrome !== "undefined" && chrome?.storage?.local) await chrome.storage.local.set({
+			at_folders: payload.folders,
+			stat_folders: payload.folders.length
+		});
+	}
+	if (Array.isArray(payload.tags)) {
+		await db.tags.bulkPut(payload.tags);
+		if (typeof chrome !== "undefined" && chrome?.storage?.local) await chrome.storage.local.set({ at_tags: payload.tags });
+	}
+	if (Array.isArray(payload.prompts)) {
+		await db.prompts.bulkPut(payload.prompts);
+		if (typeof chrome !== "undefined" && chrome?.storage?.local) await chrome.storage.local.set({
+			at_prompts: payload.prompts,
+			stat_prompts: payload.prompts.length
+		});
+	}
+	await setSetting("lastMetaSyncAt", (/* @__PURE__ */ new Date()).toISOString());
+	return {
+		folders: payload.folders?.length || 0,
+		tags: payload.tags?.length || 0,
+		prompts: payload.prompts?.length || 0
+	};
+}
+async function getSyncStatusSummary() {
+	return {
+		enabled: Boolean(await getSetting("metaSyncEnabled", false)),
+		lastSyncedAt: await getSetting("lastMetaSyncAt", null),
+		trackedEntries: await db.syncMeta.count()
 	};
 }
 //#endregion
@@ -4396,7 +4547,13 @@ async function loadSettings() {
 	document.getElementById("plan-name").textContent = tier === "pro" ? "Pro Plan ✨" : "Free Plan";
 	document.getElementById("limit-folders").textContent = tier === "pro" ? `${folderCount} (unlimited)` : `${folderCount} / ${FREE_LIMITS.folders}`;
 	document.getElementById("limit-prompts").textContent = tier === "pro" ? `${promptCount} (unlimited)` : `${promptCount} / ${FREE_LIMITS.prompts}`;
-	document.getElementById("limit-search").textContent = tier === "pro" ? "Unlimited" : "5 per query";
+	document.getElementById("limit-search").textContent = tier === "pro" ? "Unlimited" : `${FREE_LIMITS.searchResults} per query`;
+	const syncSummary = await getSyncStatusSummary();
+	const syncStatusEl = document.getElementById("sync-status");
+	if (syncStatusEl && syncSummary.lastSyncedAt) {
+		syncStatusEl.textContent = `Last encrypted meta snapshot: ${new Date(syncSummary.lastSyncedAt).toLocaleString()}`;
+		syncStatusEl.className = "license-status";
+	}
 	const upgradeHint = document.getElementById("upgrade-hint");
 	if (upgradeHint) upgradeHint.style.display = tier === "pro" ? "none" : "";
 }
@@ -4445,6 +4602,56 @@ function setupSettings() {
 	});
 	document.getElementById("open-claude-btn")?.addEventListener("click", () => {
 		chrome.tabs.create({ url: "https://claude.ai" });
+	});
+	document.getElementById("open-gemini-btn")?.addEventListener("click", () => {
+		chrome.tabs.create({ url: "https://gemini.google.com" });
+	});
+	document.getElementById("open-grok-btn")?.addEventListener("click", () => {
+		chrome.tabs.create({ url: "https://grok.com" });
+	});
+	document.getElementById("export-sync-btn")?.addEventListener("click", async () => {
+		const pass = document.getElementById("sync-passphrase-input")?.value || "";
+		const statusEl = document.getElementById("sync-status");
+		try {
+			const bundle = await exportEncryptedMetadataBundle(pass);
+			const blob = new Blob([bundle], { type: "application/json;charset=utf-8" });
+			const url = URL.createObjectURL(blob);
+			const a = document.createElement("a");
+			a.href = url;
+			a.download = `ai-toolbox-meta-encrypted-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.json`;
+			document.body.appendChild(a);
+			a.click();
+			a.remove();
+			setTimeout(() => URL.revokeObjectURL(url), 1e3);
+			statusEl.textContent = "✓ Exported encrypted metadata bundle (zero chat bodies).";
+			statusEl.className = "license-status success";
+		} catch (err) {
+			statusEl.textContent = `✗ ${err.message || "Export failed."}`;
+			statusEl.className = "license-status error";
+		}
+	});
+	const fileInput = document.getElementById("import-sync-file");
+	document.getElementById("import-sync-btn")?.addEventListener("click", () => {
+		fileInput?.click();
+	});
+	fileInput?.addEventListener("change", async (e) => {
+		const file = e.target.files?.[0];
+		if (!file) return;
+		const pass = document.getElementById("sync-passphrase-input")?.value || "";
+		const statusEl = document.getElementById("sync-status");
+		try {
+			const result = await importEncryptedMetadataBundle(await file.text(), pass);
+			statusEl.textContent = `✓ Imported ${result.folders} folders, ${result.tags} tags, ${result.prompts} prompts.`;
+			statusEl.className = "license-status success";
+			await loadStats();
+			await loadPrompts();
+			await loadFolders();
+		} catch (err) {
+			statusEl.textContent = `✗ ${err.message || "Decrypt/import failed."}`;
+			statusEl.className = "license-status error";
+		} finally {
+			e.target.value = "";
+		}
 	});
 	document.getElementById("clear-data-btn")?.addEventListener("click", async () => {
 		if (!confirm("This will delete ALL local data (chats, folders, prompts). Are you sure?")) return;

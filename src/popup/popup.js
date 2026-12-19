@@ -12,6 +12,11 @@ import {
   checkLimit, FREE_LIMITS,
   db
 } from '../db/db.js';
+import {
+  exportEncryptedMetadataBundle,
+  importEncryptedMetadataBundle,
+  getSyncStatusSummary,
+} from '../sync/crypto-sync.ts';
 
 // ── State ─────────────────────────────────────────────────────────────────────
 let activeTab = 'prompts';
@@ -294,7 +299,14 @@ async function loadSettings() {
   document.getElementById('limit-prompts').textContent =
     tier === 'pro' ? `${promptCount} (unlimited)` : `${promptCount} / ${FREE_LIMITS.prompts}`;
   document.getElementById('limit-search').textContent =
-    tier === 'pro' ? 'Unlimited' : '5 per query';
+    tier === 'pro' ? 'Unlimited' : `${FREE_LIMITS.searchResults} per query`;
+
+  const syncSummary = await getSyncStatusSummary();
+  const syncStatusEl = document.getElementById('sync-status');
+  if (syncStatusEl && syncSummary.lastSyncedAt) {
+    syncStatusEl.textContent = `Last encrypted meta snapshot: ${new Date(syncSummary.lastSyncedAt).toLocaleString()}`;
+    syncStatusEl.className = 'license-status';
+  }
 
   const upgradeHint = document.getElementById('upgrade-hint');
   if (upgradeHint) {
@@ -355,6 +367,62 @@ function setupSettings() {
 
   document.getElementById('open-claude-btn')?.addEventListener('click', () => {
     chrome.tabs.create({ url: 'https://claude.ai' });
+  });
+
+  document.getElementById('open-gemini-btn')?.addEventListener('click', () => {
+    chrome.tabs.create({ url: 'https://gemini.google.com' });
+  });
+
+  document.getElementById('open-grok-btn')?.addEventListener('click', () => {
+    chrome.tabs.create({ url: 'https://grok.com' });
+  });
+
+  document.getElementById('export-sync-btn')?.addEventListener('click', async () => {
+    const pass = document.getElementById('sync-passphrase-input')?.value || '';
+    const statusEl = document.getElementById('sync-status');
+    try {
+      const bundle = await exportEncryptedMetadataBundle(pass);
+      const blob = new Blob([bundle], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ai-toolbox-meta-encrypted-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      statusEl.textContent = '✓ Exported encrypted metadata bundle (zero chat bodies).';
+      statusEl.className = 'license-status success';
+    } catch (err) {
+      statusEl.textContent = `✗ ${err.message || 'Export failed.'}`;
+      statusEl.className = 'license-status error';
+    }
+  });
+
+  const fileInput = document.getElementById('import-sync-file');
+  document.getElementById('import-sync-btn')?.addEventListener('click', () => {
+    fileInput?.click();
+  });
+
+  fileInput?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const pass = document.getElementById('sync-passphrase-input')?.value || '';
+    const statusEl = document.getElementById('sync-status');
+    try {
+      const text = await file.text();
+      const result = await importEncryptedMetadataBundle(text, pass);
+      statusEl.textContent = `✓ Imported ${result.folders} folders, ${result.tags} tags, ${result.prompts} prompts.`;
+      statusEl.className = 'license-status success';
+      await loadStats();
+      await loadPrompts();
+      await loadFolders();
+    } catch (err) {
+      statusEl.textContent = `✗ ${err.message || 'Decrypt/import failed.'}`;
+      statusEl.className = 'license-status error';
+    } finally {
+      e.target.value = '';
+    }
   });
 
   document.getElementById('clear-data-btn')?.addEventListener('click', async () => {

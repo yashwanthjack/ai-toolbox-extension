@@ -115,9 +115,27 @@
       </div>
 
       <div class="settings-section">
+        <div class="settings-title">Privacy &amp; Encrypted Metadata Sync</div>
+        <div class="plan-card" style="font-size:11px;line-height:1.45;color:#b0a9a0;">
+          <strong style="color:#f3efe9;">100% Local Raw Chats:</strong> Full conversation text stays strictly in your browser&rsquo;s IndexedDB. Only metadata (folders, tags, prompts, pins) may optionally be exported/synced with client-side <strong>AES-GCM-256</strong> encryption.
+        </div>
+        <div class="license-row" style="margin-top:8px;">
+          <input class="form-input" id="sync-passphrase-input" placeholder="Sync passphrase (6+ chars)..." type="password" />
+        </div>
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <button class="action-btn" id="export-sync-btn" style="flex:1;">Export Encrypted Meta</button>
+          <button class="action-btn" id="import-sync-btn" style="flex:1;">Import Encrypted Meta</button>
+        </div>
+        <input type="file" id="import-sync-file" accept=".json" style="display:none;" />
+        <div class="license-status" id="sync-status"></div>
+      </div>
+
+      <div class="settings-section">
         <div class="settings-title">Quick Actions</div>
         <button class="action-btn" id="open-chatgpt-btn">Open ChatGPT →</button>
         <button class="action-btn" id="open-claude-btn">Open Claude →</button>
+        <button class="action-btn" id="open-gemini-btn">Open Gemini →</button>
+        <button class="action-btn" id="open-grok-btn">Open Grok →</button>
         <button class="action-btn danger" id="clear-data-btn">Clear All Local Data</button>
       </div>
     </div>
@@ -125,8 +143,10 @@
     <!-- Footer -->
     <footer class="popup-footer">
       <span>AI Toolbox v1.0</span>
-      <a href="https://chatgpt.com" target="_blank" class="footer-link">ChatGPT</a>
+      <a href="https://chatgpt.com" target="_blank" class="footer-link">GPT</a>
       <a href="https://claude.ai" target="_blank" class="footer-link">Claude</a>
+      <a href="https://gemini.google.com" target="_blank" class="footer-link">Gemini</a>
+      <a href="https://grok.com" target="_blank" class="footer-link">Grok</a>
     </footer>
   </div>
 
