@@ -23,6 +23,7 @@ pnpm-debug.log*
 # Vite local config
 *.local
 dist-ssr
+release
 
 # NOTE: dist/ is intentionally NOT ignored.
 # The built extension (dist/) is committed so the Chrome Web Store

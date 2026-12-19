@@ -1,4 +1,4 @@
-import { PLATFORM_META, type IncomingMessage, type PlatformId } from '../core/types';
+import { PLATFORM_META, type IncomingMessage, type PlatformId } from '../core/types.ts';
 
 export interface HandoffPackOptions {
   /** Maximum number of recent messages to include (default 12) */

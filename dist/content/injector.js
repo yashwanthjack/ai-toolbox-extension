@@ -553,6 +553,20 @@
 		return getAdapterById(platform).getMessageDeepLink(chatUrl, messageAnchorId);
 	}
 	//#endregion
+	//#region src/utils/safe.ts
+	/**
+	* Lightweight error-boundary utilities so a selector change or transient error
+	* in one UI widget never takes down the rest of the extension.
+	*/
+	function safeRun(label, fn, fallback) {
+		try {
+			return fn();
+		} catch (err) {
+			console.warn(`[AI Toolbox] Guarded error in ${label}:`, err);
+			return fallback;
+		}
+	}
+	//#endregion
 	//#region node_modules/minisearch/dist/es/index.js
 	/** @ignore */
 	var ENTRIES = "ENTRIES";
@@ -7044,7 +7058,7 @@
 	//#endregion
 	//#region src/export/exporter.ts
 	var FENCED_CODE_RE = /```([a-zA-Z0-9_+#.-]*)\r?\n([\s\S]*?)```/g;
-	var ARTIFACT_RE = /<antArtifact[^>]*?(?:title="([^"]*)")?[^>]*>([\s\S]*?)<\/antArtifact>/gi;
+	var ARTIFACT_RE = /<antArtifact\b([^>]*)>([\s\S]*?)<\/antArtifact>/gi;
 	function sanitizeFilename(name) {
 		return String(name || "").replace(/[<>:"/\\|?*\x00-\x1f]/g, "").replace(/\s+/g, "_").replace(/_+/g, "_").slice(0, 90) || "chat_export";
 	}
@@ -7065,13 +7079,16 @@
 				messageIndex
 			});
 			ARTIFACT_RE.lastIndex = 0;
-			while ((match = ARTIFACT_RE.exec(text)) !== null) blocks.push({
-				kind: "artifact",
-				language: (match[1] || "artifact").trim(),
-				content: match[2].trim(),
-				role,
-				messageIndex
-			});
+			while ((match = ARTIFACT_RE.exec(text)) !== null) {
+				const titleMatch = (match[1] || "").match(/\btitle="([^"]*)"/i);
+				blocks.push({
+					kind: "artifact",
+					language: (titleMatch?.[1] || "artifact").trim(),
+					content: match[2].trim(),
+					role,
+					messageIndex
+				});
+			}
 		});
 		return blocks;
 	}
@@ -8585,9 +8602,9 @@
 		shadowRoot.appendChild(style);
 		renderSidebarContainer(shadowRoot);
 		const sidebarUI = new SidebarUI(shadowRoot, platform);
-		new SearchModal(shadowRoot);
-		new PromptMenu(shadowRoot, platform);
-		new ExportButton(shadowRoot, platform);
+		safeRun("SearchModal", () => new SearchModal(shadowRoot));
+		safeRun("PromptMenu", () => new PromptMenu(shadowRoot, platform));
+		safeRun("ExportButton", () => new ExportButton(shadowRoot, platform));
 		await sidebarUI.render();
 		syncMetadataBridge();
 		console.log(`[AI Toolbox] UI rendered on ${activeAdapter.displayName}`);

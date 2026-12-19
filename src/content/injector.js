@@ -7,6 +7,7 @@
  */
 
 import { resolveAdapterByHost } from '../adapters/registry.ts';
+import { safeRun } from '../utils/safe.ts';
 import { indexChat } from '../db/search-index.js';
 import { upsertChat, syncMetadataBridge } from '../db/db.js';
 import { SidebarUI } from './ui/sidebar.js';
@@ -64,11 +65,11 @@ async function init(activeAdapter) {
 
   renderSidebarContainer(shadowRoot);
 
-  // Initialize UI components
+  // Initialize UI components behind isolated error boundaries
   const sidebarUI = new SidebarUI(shadowRoot, platform);
-  const searchModal = new SearchModal(shadowRoot);
-  const promptMenu = new PromptMenu(shadowRoot, platform);
-  const exportBtn = new ExportButton(shadowRoot, platform);
+  const searchModal = safeRun('SearchModal', () => new SearchModal(shadowRoot));
+  const promptMenu = safeRun('PromptMenu', () => new PromptMenu(shadowRoot, platform));
+  const exportBtn = safeRun('ExportButton', () => new ExportButton(shadowRoot, platform));
 
   void searchModal;
   void promptMenu;

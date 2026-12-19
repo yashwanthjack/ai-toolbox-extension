@@ -58,9 +58,9 @@ src/
 - [x] Opt-in encrypted metadata sync (`src/sync/crypto-sync.ts`, WebCrypto AES-GCM-256 + `syncMeta` table) + settings/privacy disclosure screen in `popup.html`.
 
 ### Milestone 4: Packaging & Store Readiness
-- [ ] Error boundaries and graceful selector-fallback handling when AI UIs update.
-- [ ] Automated unit tests for indexer, search ranking, exporters, and variable parser.
-- [ ] Build scripts for Chrome/Edge (MV3) and Firefox packaging + privacy/permissions checklist.
+- [x] Error boundaries and graceful selector-fallback handling (`src/utils/safe.ts`, guarded UI init in `injector.js`).
+- [x] Automated unit tests (`tests/core.test.mjs` via `npm test`) for variable parser, handoff packer, ZIP builder, exporters, and platform types.
+- [x] Build scripts for Chrome/Edge (MV3) and Firefox packaging (`scripts/package.mjs` via `npm run package`) + privacy/permissions checklist (`STORE_CHECKLIST.md`).
 
 ## Definition of Done (v1)
 - Indexes and searches across all 4 platforms locally with sub-second query response.

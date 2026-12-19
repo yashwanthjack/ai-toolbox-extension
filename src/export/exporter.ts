@@ -1,5 +1,5 @@
-import { PLATFORM_META, type ChatRecord, type IncomingMessage, type PlatformId } from '../core/types';
-import { createZipBlob, type ZipEntry } from './zip';
+import { PLATFORM_META, type ChatRecord, type IncomingMessage, type PlatformId } from '../core/types.ts';
+import { createZipBlob, type ZipEntry } from './zip.ts';
 
 export type ExportFormat = 'md' | 'json' | 'txt' | 'zip';
 
@@ -31,7 +31,7 @@ export interface ExportOptions {
 }
 
 const FENCED_CODE_RE = /```([a-zA-Z0-9_+#.-]*)\r?\n([\s\S]*?)```/g;
-const ARTIFACT_RE = /<antArtifact[^>]*?(?:title="([^"]*)")?[^>]*>([\s\S]*?)<\/antArtifact>/gi;
+const ARTIFACT_RE = /<antArtifact\b([^>]*)>([\s\S]*?)<\/antArtifact>/gi;
 
 export function sanitizeFilename(name: string): string {
   return (
@@ -66,9 +66,11 @@ export function extractCodeAndArtifacts(messages: IncomingMessage[]): CodeArtifa
 
     ARTIFACT_RE.lastIndex = 0;
     while ((match = ARTIFACT_RE.exec(text)) !== null) {
+      const attrs = match[1] || '';
+      const titleMatch = attrs.match(/\btitle="([^"]*)"/i);
       blocks.push({
         kind: 'artifact',
-        language: (match[1] || 'artifact').trim(),
+        language: (titleMatch?.[1] || 'artifact').trim(),
         content: match[2].trim(),
         role,
         messageIndex,
