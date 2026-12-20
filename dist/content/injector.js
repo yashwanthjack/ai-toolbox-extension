@@ -8892,6 +8892,37 @@
 	var adapter = resolveAdapterByHost(window.location.hostname);
 	if (!adapter) console.log("[AI Toolbox] Unsupported host, aborting injection:", window.location.hostname);
 	else init(adapter);
+	function mountInlineSidebar(host, sidebar, platform) {
+		const topOffsetMap = {
+			grok: "52px",
+			claude: "48px",
+			gemini: "8px",
+			chatgpt: "8px"
+		};
+		host.style.marginTop = topOffsetMap[platform] || "8px";
+		host.style.flexShrink = "0";
+		let target = sidebar;
+		if (platform === "gemini") {
+			const candidates = Array.from(sidebar.querySelectorAll("div[class*=\"overflow\"], ul, nav, .overflow-container"));
+			target = candidates.find((el) => {
+				const cs = window.getComputedStyle(el);
+				return (cs.overflowY === "auto" || cs.overflowY === "scroll") && el.clientHeight > 120;
+			}) || candidates[0] || sidebar;
+			const targetStyle = window.getComputedStyle(target);
+			if (targetStyle.overflowY !== "auto" && targetStyle.overflowY !== "scroll") {
+				target.style.overflowY = "auto";
+				target.style.overflowX = "hidden";
+				target.style.minHeight = "0";
+			}
+			if (target.parentElement) {
+				if (window.getComputedStyle(target.parentElement).display.includes("flex") && target.style.maxHeight === "") {
+					target.style.flex = "1 1 auto";
+					target.style.minHeight = "0";
+				}
+			}
+		}
+		target.insertBefore(host, target.firstChild);
+	}
 	async function init(activeAdapter) {
 		const platform = activeAdapter.id;
 		console.log(`[AI Toolbox] Initializing on ${activeAdapter.displayName} (${platform})`);
@@ -8903,17 +8934,8 @@
 		if (sidebar) console.log("[AI Toolbox] Sidebar found:", sidebar.tagName, (sidebar.className || "").toString().slice(0, 60));
 		else console.warn("[AI Toolbox] No sidebar found — injecting as floating panel");
 		const { host, shadowRoot } = createShadowHost(Boolean(sidebar));
-		if (sidebar) {
-			const topOffset = {
-				grok: "52px",
-				claude: "48px",
-				gemini: "8px",
-				chatgpt: "8px"
-			}[platform] || "8px";
-			host.style.marginTop = topOffset;
-			const innerVertical = platform === "gemini" ? sidebar.querySelector("div[class*=\"overflow\"], ul, nav") || sidebar : sidebar;
-			innerVertical.insertBefore(host, innerVertical.firstChild);
-		} else {
+		if (sidebar) mountInlineSidebar(host, sidebar, platform);
+		else {
 			host.style.cssText = `
       position: fixed;
       bottom: 80px;
@@ -8966,8 +8988,7 @@
 			if (!document.contains(host)) {
 				const nextSidebar = await waitForSidebar(activeAdapter, 3e3);
 				if (nextSidebar) {
-					const innerVertical = platform === "gemini" ? nextSidebar.querySelector("div[class*=\"overflow\"], ul, nav") || nextSidebar : nextSidebar;
-					innerVertical.insertBefore(host, innerVertical.firstChild);
+					mountInlineSidebar(host, nextSidebar, platform);
 					await sidebarUI.render();
 				}
 			}
@@ -8985,7 +9006,7 @@
 	function createShadowHost(inSidebar = true) {
 		const host = document.createElement("div");
 		host.id = "ai-toolbox-root";
-		if (inSidebar) host.style.cssText = "display:block; width:100%; position:relative; z-index:10;";
+		if (inSidebar) host.style.cssText = "display:block; width:100%; position:relative; z-index:10; flex-shrink:0;";
 		return {
 			host,
 			shadowRoot: host.attachShadow({ mode: "open" })

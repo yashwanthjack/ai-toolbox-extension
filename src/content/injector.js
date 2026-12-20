@@ -24,6 +24,47 @@ if (!adapter) {
   init(adapter);
 }
 
+function mountInlineSidebar(host, sidebar, platform) {
+  // Clear each platform's own fixed/absolute top-left header controls.
+  const topOffsetMap = {
+    grok: '52px',
+    claude: '48px',
+    gemini: '8px',
+    chatgpt: '8px',
+  };
+  host.style.marginTop = topOffsetMap[platform] || '8px';
+  host.style.flexShrink = '0';
+
+  let target = sidebar;
+  if (platform === 'gemini') {
+    const candidates = Array.from(
+      sidebar.querySelectorAll('div[class*="overflow"], ul, nav, .overflow-container')
+    );
+    const scrollable = candidates.find((el) => {
+      const cs = window.getComputedStyle(el);
+      return (cs.overflowY === 'auto' || cs.overflowY === 'scroll') && el.clientHeight > 120;
+    });
+    target = scrollable || candidates[0] || sidebar;
+
+    // Guarantee the target stays scrollable and never locks chats below the fold.
+    const targetStyle = window.getComputedStyle(target);
+    if (targetStyle.overflowY !== 'auto' && targetStyle.overflowY !== 'scroll') {
+      target.style.overflowY = 'auto';
+      target.style.overflowX = 'hidden';
+      target.style.minHeight = '0';
+    }
+    if (target.parentElement) {
+      const parentStyle = window.getComputedStyle(target.parentElement);
+      if (parentStyle.display.includes('flex') && target.style.maxHeight === '') {
+        target.style.flex = '1 1 auto';
+        target.style.minHeight = '0';
+      }
+    }
+  }
+
+  target.insertBefore(host, target.firstChild);
+}
+
 async function init(activeAdapter) {
   const platform = activeAdapter.id;
   console.log(`[AI Toolbox] Initializing on ${activeAdapter.displayName} (${platform})`);
@@ -45,21 +86,7 @@ async function init(activeAdapter) {
   const { host, shadowRoot } = createShadowHost(Boolean(sidebar));
 
   if (sidebar) {
-    // Clear each platform's own fixed/absolute top-left header controls (e.g. Grok search icon, Claude rail header).
-    const topOffsetMap = {
-      grok: '52px',
-      claude: '48px',
-      gemini: '8px',
-      chatgpt: '8px',
-    };
-    const topOffset = topOffsetMap[platform] || '8px';
-    host.style.marginTop = topOffset;
-
-    const innerVertical =
-      platform === 'gemini'
-        ? sidebar.querySelector('div[class*="overflow"], ul, nav') || sidebar
-        : sidebar;
-    innerVertical.insertBefore(host, innerVertical.firstChild);
+    mountInlineSidebar(host, sidebar, platform);
   } else {
     host.style.cssText = `
       position: fixed;
@@ -131,11 +158,7 @@ async function init(activeAdapter) {
     if (!document.contains(host)) {
       const nextSidebar = await waitForSidebar(activeAdapter, 3000);
       if (nextSidebar) {
-        const innerVertical =
-          platform === 'gemini'
-            ? nextSidebar.querySelector('div[class*="overflow"], ul, nav') || nextSidebar
-            : nextSidebar;
-        innerVertical.insertBefore(host, innerVertical.firstChild);
+        mountInlineSidebar(host, nextSidebar, platform);
         await sidebarUI.render();
       }
     }
@@ -156,7 +179,7 @@ function createShadowHost(inSidebar = true) {
   const host = document.createElement('div');
   host.id = 'ai-toolbox-root';
   if (inSidebar) {
-    host.style.cssText = 'display:block; width:100%; position:relative; z-index:10;';
+    host.style.cssText = 'display:block; width:100%; position:relative; z-index:10; flex-shrink:0;';
   }
   const shadowRoot = host.attachShadow({ mode: 'open' });
   return { host, shadowRoot };
