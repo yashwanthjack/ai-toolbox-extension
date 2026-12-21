@@ -129,7 +129,7 @@ export class SearchModal {
         : '';
 
     return `
-      <div class="at-search-modal" role="dialog" aria-label="AI Toolbox Cross-AI Search">
+      <div class="at-search-modal" role="dialog" aria-label="CarryOn Cross-AI Search">
         <div class="at-search-header">
           <input
             class="at-search-input"

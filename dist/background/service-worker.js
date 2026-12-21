@@ -63,7 +63,7 @@
 		chrome.contextMenus.removeAll(() => {
 			chrome.contextMenus.create({
 				id: "at-search",
-				title: "🔍 Search AI Chats (AI Toolbox)",
+				title: "Search AI Chats (CarryOn)",
 				contexts: ["page"],
 				documentUrlPatterns: [
 					"https://chatgpt.com/*",

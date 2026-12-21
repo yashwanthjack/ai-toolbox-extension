@@ -112,13 +112,32 @@ function walkFiles(dir) {
 }
 
 const files = walkFiles(distDir);
-const chromeEntries = files.map((full) => ({
+const baseEntries = files.map((full) => ({
   filename: relative(distDir, full),
   data: readFileSync(full),
 }));
 
+function stripDevLocalhost(manifest) {
+  return {
+    ...manifest,
+    content_scripts: (manifest.content_scripts || []).map((cs) => ({
+      ...cs,
+      matches: (cs.matches || []).filter((m) => !m.includes('localhost')),
+    })),
+  };
+}
+
 // ── 1. Chrome / Edge MV3 ZIP ─────────────────────────────────────────────────
-const chromeZipPath = join(releaseDir, 'ai-toolbox-chrome-edge-mv3.zip');
+const chromeEntries = baseEntries.map((entry) => {
+  if (entry.filename.replace(/\\/g, '/') !== 'manifest.json') return entry;
+  const manifest = stripDevLocalhost(JSON.parse(entry.data.toString('utf8')));
+  return {
+    filename: entry.filename,
+    data: Buffer.from(JSON.stringify(manifest, null, 2), 'utf8'),
+  };
+});
+
+const chromeZipPath = join(releaseDir, 'carryon-chrome-edge-mv3.zip');
 const chromeZip = buildZip(chromeEntries);
 writeFileSync(chromeZipPath, chromeZip);
 console.log(`[package] Chrome/Edge MV3 → ${chromeZipPath} (${(chromeZip.length / 1024).toFixed(1)} kB)`);
@@ -135,7 +154,7 @@ const firefoxEntries = chromeEntries.map((entry) => {
     },
     browser_specific_settings: {
       gecko: {
-        id: 'ai-toolbox@yashwanthjack.local',
+        id: 'carryon@westrel.tech',
         strict_min_version: '128.0',
       },
     },
@@ -146,7 +165,7 @@ const firefoxEntries = chromeEntries.map((entry) => {
   };
 });
 
-const firefoxZipPath = join(releaseDir, 'ai-toolbox-firefox-mv3.zip');
+const firefoxZipPath = join(releaseDir, 'carryon-firefox-mv3.zip');
 const firefoxZip = buildZip(firefoxEntries);
 writeFileSync(firefoxZipPath, firefoxZip);
 console.log(`[package] Firefox MV3     → ${firefoxZipPath} (${(firefoxZip.length / 1024).toFixed(1)} kB)`);

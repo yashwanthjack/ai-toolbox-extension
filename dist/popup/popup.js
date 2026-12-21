@@ -4558,42 +4558,47 @@ async function loadSettings() {
 	if (upgradeHint) upgradeHint.style.display = tier === "pro" ? "none" : "";
 }
 function setupSettings() {
-	document.getElementById("activate-btn")?.addEventListener("click", async () => {
-		const key = document.getElementById("license-input")?.value.trim();
+	document.getElementById("open-account-btn")?.addEventListener("click", () => {
+		chrome.tabs.create({ url: "https://westrel.tech/account" });
+	});
+	document.getElementById("check-account-btn")?.addEventListener("click", async () => {
+		const email = document.getElementById("account-email-input")?.value.trim();
 		const statusEl = document.getElementById("license-status");
-		if (!key) return;
-		statusEl.textContent = "Verifying...";
+		if (!email || !email.includes("@")) {
+			statusEl.textContent = "Enter your Westrel account email first.";
+			statusEl.className = "license-status error";
+			return;
+		}
+		statusEl.textContent = "Checking account...";
 		statusEl.className = "license-status";
 		try {
-			const response = await fetch(`https://your-zoho-catalyst.com/api/verify-key`, {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ key })
-			}).catch(() => ({ ok: false }));
-			if (response.ok) {
-				if ((await response.json().catch(() => ({}))).valid) {
-					await setSetting("tier", "pro");
-					await setSetting("licenseKey", key);
-					statusEl.textContent = "✓ Activated! You are now on Pro.";
-					statusEl.className = "license-status success";
-					await loadTier();
-					await loadStats();
-				} else {
-					statusEl.textContent = "✗ Invalid key. Check your email.";
-					statusEl.className = "license-status error";
-				}
-			} else if (key.toUpperCase().startsWith("AT-PRO")) {
-				await setSetting("tier", "pro");
-				await setSetting("licenseKey", key);
-				statusEl.textContent = "✓ Activated! Welcome to Pro.";
-				statusEl.className = "license-status success";
-				await loadTier();
-			} else {
-				statusEl.textContent = "✗ Could not verify. Try again.";
-				statusEl.className = "license-status error";
+			await setSetting("accountEmail", email);
+			const token = await getSetting("authToken", null);
+			if (!token) {
+				statusEl.textContent = "Sign in at westrel.tech/account to link Pro automatically.";
+				statusEl.className = "license-status";
+				return;
 			}
-		} catch (e) {
-			statusEl.textContent = "✗ Network error. Please try again.";
+			const response = await fetch("https://westrel.tech/api/me", { headers: { Authorization: `Bearer ${token}` } });
+			if (!response.ok) {
+				statusEl.textContent = "Session expired. Sign in again at westrel.tech/account.";
+				statusEl.className = "license-status error";
+				return;
+			}
+			const data = await response.json();
+			if (data.isPro) {
+				await setSetting("tier", "pro");
+				statusEl.textContent = `✓ Pro active (${data.plan}).`;
+				statusEl.className = "license-status success";
+			} else {
+				await setSetting("tier", "free");
+				statusEl.textContent = "Signed in on Free plan. Upgrade at westrel.tech/pricing.";
+				statusEl.className = "license-status";
+			}
+			await loadTier();
+			await loadSettings();
+		} catch {
+			statusEl.textContent = "Could not reach westrel.tech right now. Try again shortly.";
 			statusEl.className = "license-status error";
 		}
 	});

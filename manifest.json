@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "AI Toolbox",
-  "short_name": "AI Toolbox",
+  "name": "CarryOn by Westrel",
+  "short_name": "CarryOn",
   "version": "1.0.0",
   "description": "Local-first folders, unified cross-AI search, context handoff, prompt snippets, and export for ChatGPT, Claude, Gemini, and Grok.",
   "icons": {
@@ -20,7 +20,8 @@
     "https://chatgpt.com/*",
     "https://claude.ai/*",
     "https://gemini.google.com/*",
-    "https://grok.com/*"
+    "https://grok.com/*",
+    "https://westrel.tech/*"
   ],
   "background": {
     "service_worker": "background/service-worker.js",
@@ -51,11 +52,21 @@
         "content/injector.js"
       ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://westrel.tech/*",
+        "http://localhost:5173/*"
+      ],
+      "js": [
+        "content/westrel-bridge.js"
+      ],
+      "run_at": "document_idle"
     }
   ],
   "action": {
     "default_popup": "popup/popup.html",
-    "default_title": "AI Toolbox",
+    "default_title": "CarryOn by Westrel",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",
@@ -69,7 +80,7 @@
         "default": "Ctrl+Shift+F",
         "mac": "Command+Shift+F"
       },
-      "description": "Open AI Toolbox unified search"
+      "description": "Open CarryOn unified search"
     }
   },
   "web_accessible_resources": [

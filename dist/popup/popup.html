@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Toolbox</title>
+  <title>CarryOn by Westrel</title>
   <script type="module" crossorigin src="/popup/popup.js"></script>
   <link rel="stylesheet" crossorigin href="/popup.css">
 </head>
@@ -16,7 +16,7 @@
           <span class="dot-terracotta"></span>
           <span class="dot-sage"></span>
         </span>
-        <span class="popup-logo-text">AI Toolbox</span>
+        <span class="popup-logo-text">CarryOn</span>
       </div>
       <div class="popup-tier" id="popup-tier">Free</div>
     </header>
@@ -108,11 +108,15 @@
       </div>
 
       <div class="settings-section">
-        <div class="settings-title">License Key</div>
-        <div class="license-row">
-          <input class="form-input" id="license-input" placeholder="Paste your license key..." type="password" />
-          <button class="btn btn-primary" id="activate-btn">Activate</button>
+        <div class="settings-title">Westrel Account</div>
+        <div class="plan-card" style="font-size:11px;line-height:1.45;color:#9e9b93;margin-bottom:8px;">
+          Sign in at <strong style="color:#f3f1ec;">westrel.tech/account</strong> with the email you use to upgrade. Your Pro plan unlocks automatically — no license key needed.
         </div>
+        <div class="license-row">
+          <input class="form-input" id="account-email-input" placeholder="you@example.com" type="email" />
+          <button class="btn btn-primary" id="check-account-btn">Sync</button>
+        </div>
+        <button class="action-btn" id="open-account-btn" style="margin-top:6px;">Manage Account / Upgrade →</button>
         <div class="license-status" id="license-status"></div>
       </div>
 

@@ -568,6 +568,29 @@
   color: var(--at-text-faint);
 }
 
+.at-empty-state {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12px 10px 14px;
+  gap: 5px;
+}
+
+.at-empty-icon {
+  font-size: 16px;
+  opacity: 0.55;
+  line-height: 1;
+}
+
+.at-empty-text {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--at-text-faint);
+}
+
 .at-tag-chip {
   border: 1px solid var(--at-border);
   background: var(--at-surface);

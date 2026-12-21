@@ -73,7 +73,7 @@ export class SideDrawer {
     handle.style.top = `${topPct}vh`;
     handle.innerHTML = `
       <button type="button" class="at-dock-dismiss" id="at-dock-dismiss" title="Hide handle for this tab">×</button>
-      <button type="button" class="at-dock-main" id="at-dock-open" title="Open AI Toolbox Drawer">
+      <button type="button" class="at-dock-main" id="at-dock-open" title="Open CarryOn Drawer">
         <span class="at-dock-dots" aria-hidden="true">
           <span class="at-dock-dot-terra"></span>
           <span class="at-dock-dot-sage"></span>
@@ -89,7 +89,7 @@ export class SideDrawer {
     const drawer = document.createElement('aside');
     drawer.id = 'at-side-drawer';
     drawer.className = 'at-side-drawer';
-    drawer.setAttribute('aria-label', 'AI Toolbox Side Drawer');
+    drawer.setAttribute('aria-label', 'CarryOn Side Drawer');
 
     this.portalShadow.appendChild(handle);
     this.portalShadow.appendChild(drawer);
@@ -190,7 +190,7 @@ export class SideDrawer {
             <span class="at-dock-dot-terra"></span>
             <span class="at-dock-dot-sage"></span>
           </span>
-          <span class="at-drawer-brand-text">AI Toolbox</span>
+          <span class="at-drawer-brand-text">CarryOn</span>
         </div>
         <button type="button" class="at-drawer-close" id="at-drawer-close" title="Collapse drawer">›</button>
       </div>
