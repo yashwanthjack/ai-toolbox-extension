@@ -305,6 +305,9 @@ export class SideDrawer {
       <div class="at-drawer-section">
         <div class="at-drawer-section-title">Prompt Snippets (${prompts.length})</div>
         <div class="at-drawer-card-sub">Type <kbd class="at-kbd">//</kbd> inside any chat box to insert saved prompts with <kbd class="at-kbd">{{variables}}</kbd>.</div>
+        <a href="https://westrel.tech/guide" target="_blank" rel="noreferrer noopener" class="at-drawer-action at-drawer-action-wide" style="margin-top:8px;text-decoration:none;">
+          How to use · Shortcuts &amp; Use Cases <span>↗</span>
+        </a>
       </div>
       ${promoHtml}
     `;
