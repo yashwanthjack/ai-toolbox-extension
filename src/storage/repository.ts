@@ -482,9 +482,9 @@ export async function setSetting(key: string, value: unknown): Promise<void> {
 }
 
 export const FREE_LIMITS = {
-  folders: 10,
-  prompts: 20,
-  searchResults: 10,
+  folders: 2,
+  prompts: 5,
+  searchResults: 15,
 } as const;
 
 export async function checkLimit(resource: 'folders' | 'prompts'): Promise<{
