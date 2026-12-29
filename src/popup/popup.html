@@ -17,8 +17,18 @@
         </span>
         <span class="popup-logo-text">CarryOn</span>
       </div>
-      <div class="popup-tier" id="popup-tier">Free</div>
+      <button class="profile-pill" id="popup-profile-btn" type="button" title="Account &amp; plan">
+        <span class="profile-avatar hidden" id="profile-avatar">Y</span>
+        <span class="profile-dot hidden" id="profile-dot"></span>
+        <span class="popup-tier" id="popup-tier">Sign in</span>
+      </button>
     </header>
+
+    <!-- Verify Account Strip (shown only when logged out) -->
+    <div class="verify-strip hidden" id="verify-strip">
+      <span class="verify-strip-text">Verify Westrel account to sync Pro &amp; usage</span>
+      <button class="verify-strip-btn" id="verify-strip-btn" type="button">Verify →</button>
+    </div>
 
     <!-- Stats Bar -->
     <div class="popup-stats" id="popup-stats">
@@ -142,6 +152,43 @@
         <button class="action-btn" id="open-gemini-btn">Open Gemini →</button>
         <button class="action-btn" id="open-grok-btn">Open Grok →</button>
         <button class="action-btn danger" id="clear-data-btn">Clear All Local Data</button>
+      </div>
+    </div>
+
+    <!-- View Usage Row + Popover (compact circular rings) -->
+    <div class="usage-bar-wrap">
+      <button class="usage-toggle-btn" id="usage-toggle-btn" type="button" aria-expanded="false">
+        <span class="usage-toggle-left">
+          <span class="usage-gauge" aria-hidden="true">◔</span>
+          <span>View Usage</span>
+        </span>
+        <span class="usage-toggle-right">
+          <span class="usage-mini-badge" id="usage-mini-badge">Free</span>
+          <span class="usage-chevron" id="usage-chevron">›</span>
+        </span>
+      </button>
+
+      <div class="usage-popover hidden" id="usage-popover">
+        <div class="usage-popover-head">
+          <span>Usage</span>
+          <button class="usage-refresh-btn" id="usage-refresh-btn" type="button" title="Sync plan from westrel.tech">↻</button>
+        </div>
+        <div class="usage-rows" id="usage-rows"></div>
+        <div class="usage-pro-section" id="usage-pro-section">
+          <div class="usage-pro-title">Available on Pro</div>
+          <button class="usage-pro-item" type="button" data-upgrade="1">
+            <span>Unlimited AI switches</span>
+            <span class="usage-pro-lock">PRO</span>
+          </button>
+          <button class="usage-pro-item" type="button" data-upgrade="1">
+            <span id="usage-pro-chats">Search all indexed chats</span>
+            <span class="usage-pro-lock">PRO</span>
+          </button>
+          <button class="usage-pro-item" type="button" data-upgrade="1">
+            <span>Markdown, PDF &amp; ZIP backups</span>
+            <span class="usage-pro-lock">PRO</span>
+          </button>
+        </div>
       </div>
     </div>
 

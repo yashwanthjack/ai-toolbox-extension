@@ -34,30 +34,38 @@ function mountInlineSidebar(host, sidebar, platform) {
   };
   host.style.marginTop = topOffsetMap[platform] || '8px';
   host.style.flexShrink = '0';
+  host.style.maxWidth = '100%';
+  host.style.boxSizing = 'border-box';
 
   let target = sidebar;
   if (platform === 'gemini') {
     const candidates = Array.from(
       sidebar.querySelectorAll('div[class*="overflow"], ul, nav, .overflow-container')
-    );
+    ).filter((el) => {
+      const rect = el.getBoundingClientRect();
+      return rect.width > 120 && rect.width <= 420;
+    });
     const scrollable = candidates.find((el) => {
       const cs = window.getComputedStyle(el);
       return (cs.overflowY === 'auto' || cs.overflowY === 'scroll') && el.clientHeight > 120;
     });
     target = scrollable || candidates[0] || sidebar;
 
-    // Guarantee the target stays scrollable and never locks chats below the fold.
-    const targetStyle = window.getComputedStyle(target);
-    if (targetStyle.overflowY !== 'auto' && targetStyle.overflowY !== 'scroll') {
-      target.style.overflowY = 'auto';
-      target.style.overflowX = 'hidden';
-      target.style.minHeight = '0';
-    }
-    if (target.parentElement) {
-      const parentStyle = window.getComputedStyle(target.parentElement);
-      if (parentStyle.display.includes('flex') && target.style.maxHeight === '') {
-        target.style.flex = '1 1 auto';
+    // Never widen an outer Gemini flex container on initial login load.
+    const targetRect = target.getBoundingClientRect();
+    if (targetRect.width <= 420) {
+      const targetStyle = window.getComputedStyle(target);
+      if (targetStyle.overflowY !== 'auto' && targetStyle.overflowY !== 'scroll') {
+        target.style.overflowY = 'auto';
+        target.style.overflowX = 'hidden';
         target.style.minHeight = '0';
+      }
+      if (target.parentElement) {
+        const parentStyle = window.getComputedStyle(target.parentElement);
+        if (parentStyle.display.includes('flex') && target.style.maxHeight === '') {
+          target.style.flex = '0 1 auto';
+          target.style.minHeight = '0';
+        }
       }
     }
   }

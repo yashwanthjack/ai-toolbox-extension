@@ -30,14 +30,21 @@ document.addEventListener('DOMContentLoaded', async () => {
   await loadTier();
   setupTabs();
   setupStaticListeners();
+  setupUsagePopover();
   await loadPrompts();
   setupPromptForm();
   setupSettings();
+  autoSyncWestrelAccount();
 
   if (typeof chrome !== 'undefined' && chrome?.storage?.onChanged) {
     chrome.storage.onChanged.addListener((changes, area) => {
-      if (area === 'local' && (changes.stat_chats || changes.stat_folders || changes.stat_prompts)) {
+      if (area !== 'local') return;
+      if (changes.stat_chats || changes.stat_folders || changes.stat_prompts) {
         loadStats();
+      }
+      if (changes.setting_authToken || changes.setting_accountEmail || changes.setting_accountName || changes.setting_tier) {
+        loadTier();
+        if (activeTab === 'settings') loadSettings();
       }
     });
   }
@@ -65,13 +72,215 @@ async function loadStats() {
   document.getElementById('stat-prompts').textContent = prompts.length;
 }
 
-// ── Tier display ──────────────────────────────────────────────────────────────
+// ── Tier + Profile Pill display ──────────────────────────────────────────────
 async function loadTier() {
-  const tier = await getSetting('tier', 'free');
+  const [tier, email, name, token] = await Promise.all([
+    getSetting('tier', 'free'),
+    getSetting('accountEmail', ''),
+    getSetting('accountName', ''),
+    getSetting('authToken', null),
+  ]);
+  const isSignedIn = Boolean(token && email);
+  const pill = document.getElementById('popup-profile-btn');
+  const avatar = document.getElementById('profile-avatar');
+  const dot = document.getElementById('profile-dot');
   const tierEl = document.getElementById('popup-tier');
-  if (!tierEl) return;
-  tierEl.textContent = tier === 'pro' ? 'Pro ✨' : 'Free';
-  tierEl.classList.toggle('pro', tier === 'pro');
+  const verifyStrip = document.getElementById('verify-strip');
+  const miniBadge = document.getElementById('usage-mini-badge');
+  const emailInput = document.getElementById('account-email-input');
+
+  if (emailInput && email && !emailInput.value) {
+    emailInput.value = email;
+  }
+
+  if (pill) {
+    pill.classList.toggle('signed-in', isSignedIn);
+    pill.classList.toggle('pro', isSignedIn && tier === 'pro');
+    pill.title = isSignedIn
+      ? `Signed in as ${email} (${tier === 'pro' ? 'Pro' : 'Free'})`
+      : 'Sign in with your Westrel account';
+  }
+  if (avatar) {
+    avatar.classList.toggle('hidden', !isSignedIn);
+    if (isSignedIn) {
+      avatar.textContent = String(name || email || 'U').trim().charAt(0).toUpperCase();
+    }
+  }
+  if (dot) {
+    dot.classList.toggle('hidden', !isSignedIn);
+  }
+  if (tierEl) {
+    tierEl.textContent = !isSignedIn ? 'Sign in' : tier === 'pro' ? 'PRO ✦' : 'FREE';
+    tierEl.classList.toggle('pro', isSignedIn && tier === 'pro');
+  }
+  if (verifyStrip) {
+    verifyStrip.classList.toggle('hidden', isSignedIn);
+  }
+  if (miniBadge) {
+    miniBadge.textContent = tier === 'pro' ? 'Pro' : 'Free';
+  }
+}
+
+// ── Auto-sync live plan from westrel.tech/api/me on popup open ────────────────
+async function autoSyncWestrelAccount(showSpin = false) {
+  const refreshBtn = document.getElementById('usage-refresh-btn');
+  if (showSpin && refreshBtn) refreshBtn.classList.add('spinning');
+  try {
+    const token = await getSetting('authToken', null);
+    if (!token) return;
+    const res = await fetch('https://westrel.tech/api/me', {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: 'no-store',
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    await setSetting('tier', data.isPro ? 'pro' : 'free');
+    if (data.email) await setSetting('accountEmail', data.email);
+    await loadTier();
+    await renderUsagePopover();
+    if (activeTab === 'settings') await loadSettings();
+  } catch {
+    // Offline or westrel.tech unreachable — keep cached tier
+  } finally {
+    if (refreshBtn) refreshBtn.classList.remove('spinning');
+  }
+}
+
+function getResetCountdownText() {
+  const now = new Date();
+  const midnight = new Date(now);
+  midnight.setHours(24, 0, 0, 0);
+  const diffMs = Math.max(0, midnight.getTime() - now.getTime());
+  const hrs = Math.floor(diffMs / 3600000);
+  const mins = Math.floor((diffMs % 3600000) / 60000);
+  return `Resets in ${hrs}h ${mins}m`;
+}
+
+function makeRingSvg(pctLeft) {
+  const clamped = Math.max(0, Math.min(100, pctLeft));
+  const r = 7;
+  const c = 2 * Math.PI * r;
+  const offset = c * (1 - clamped / 100);
+  const stroke = clamped <= 10 ? '#ef4444' : clamped <= 35 ? '#f59e0b' : '#4ade80';
+  return `<svg class="usage-ring-svg" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+    <circle cx="9" cy="9" r="${r}" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2.2"></circle>
+    <circle cx="9" cy="9" r="${r}" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round"
+      stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"></circle>
+  </svg>`;
+}
+
+async function renderUsagePopover() {
+  const rowsEl = document.getElementById('usage-rows');
+  const proSection = document.getElementById('usage-pro-section');
+  const proChatsEl = document.getElementById('usage-pro-chats');
+  if (!rowsEl) return;
+
+  const [tier, folders, prompts] = await Promise.all([
+    getSetting('tier', 'free'),
+    getFolders('all'),
+    getPrompts(),
+  ]);
+  const chatCount = Number(document.getElementById('stat-chats')?.textContent || 0) || 0;
+  const isPro = tier === 'pro';
+
+  const folderLimit = FREE_LIMITS.folders || 10;
+  const promptLimit = FREE_LIMITS.prompts || 20;
+  const folderPct = isPro ? 100 : Math.max(0, Math.round(((folderLimit - folders.length) / folderLimit) * 100));
+  const promptPct = isPro ? 100 : Math.max(0, Math.round(((promptLimit - prompts.length) / promptLimit) * 100));
+  const searchPct = isPro || !chatCount ? 100 : Math.max(2, Math.round((FREE_LIMITS.searchResults / chatCount) * 100));
+
+  rowsEl.innerHTML = `
+    <div class="usage-row">
+      <div class="usage-row-meta">
+        <span class="usage-row-label">AI Switches</span>
+        <span class="usage-row-sub">${isPro ? 'Unlimited daily handoffs' : getResetCountdownText()}</span>
+      </div>
+      <div class="usage-row-right">
+        <span>${isPro ? '∞' : '3/day'}</span>
+        ${makeRingSvg(100)}
+      </div>
+    </div>
+    <div class="usage-row">
+      <div class="usage-row-meta">
+        <span class="usage-row-label">Folders</span>
+        <span class="usage-row-sub">${isPro ? `${folders.length} used · Unlimited` : `${folders.length} of ${folderLimit} used`}</span>
+      </div>
+      <div class="usage-row-right">
+        <span>${isPro ? '∞' : `${folderPct}% left`}</span>
+        ${makeRingSvg(folderPct)}
+      </div>
+    </div>
+    <div class="usage-row">
+      <div class="usage-row-meta">
+        <span class="usage-row-label">Saved Prompts</span>
+        <span class="usage-row-sub">${isPro ? `${prompts.length} used · Unlimited` : `${prompts.length} of ${promptLimit} used`}</span>
+      </div>
+      <div class="usage-row-right">
+        <span>${isPro ? '∞' : `${promptPct}% left`}</span>
+        ${makeRingSvg(promptPct)}
+      </div>
+    </div>
+    <div class="usage-row">
+      <div class="usage-row-meta">
+        <span class="usage-row-label">Search History</span>
+        <span class="usage-row-sub">${isPro ? `All ${chatCount.toLocaleString()} chats` : `${FREE_LIMITS.searchResults} per query · ${chatCount.toLocaleString()} indexed`}</span>
+      </div>
+      <div class="usage-row-right">
+        <span>${isPro ? '100%' : 'Limited'}</span>
+        ${makeRingSvg(searchPct)}
+      </div>
+    </div>
+  `;
+
+  if (proSection) proSection.classList.toggle('hidden', isPro);
+  if (proChatsEl) {
+    proChatsEl.textContent = chatCount > 0
+      ? `Search all ${chatCount.toLocaleString()} indexed chats`
+      : 'Search all indexed chats';
+  }
+}
+
+function setupUsagePopover() {
+  const toggleBtn = document.getElementById('usage-toggle-btn');
+  const popover = document.getElementById('usage-popover');
+  const refreshBtn = document.getElementById('usage-refresh-btn');
+  const profileBtn = document.getElementById('popup-profile-btn');
+  const verifyBtn = document.getElementById('verify-strip-btn');
+
+  toggleBtn?.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const open = popover?.classList.contains('hidden');
+    if (popover) popover.classList.toggle('hidden', !open);
+    toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) await renderUsagePopover();
+  });
+
+  refreshBtn?.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    await autoSyncWestrelAccount(true);
+  });
+
+  popover?.querySelectorAll('[data-upgrade="1"]').forEach((el) => {
+    el.addEventListener('click', () => {
+      chrome.tabs.create({ url: 'https://westrel.tech/pricing' });
+    });
+  });
+
+  profileBtn?.addEventListener('click', () => {
+    chrome.tabs.create({ url: 'https://westrel.tech/account' });
+  });
+
+  verifyBtn?.addEventListener('click', () => {
+    chrome.tabs.create({ url: 'https://westrel.tech/account' });
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!popover || popover.classList.contains('hidden')) return;
+    if (!popover.contains(e.target) && !toggleBtn?.contains(e.target)) {
+      popover.classList.add('hidden');
+      toggleBtn?.setAttribute('aria-expanded', 'false');
+    }
+  });
 }
 
 // ── Tabs ──────────────────────────────────────────────────────────────────────
