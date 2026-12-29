@@ -34,39 +34,45 @@ function mountInlineSidebar(host, sidebar, platform) {
   };
   host.style.marginTop = topOffsetMap[platform] || '8px';
   host.style.flexShrink = '0';
+  host.style.width = '100%';
   host.style.maxWidth = '100%';
+  host.style.display = 'block';
   host.style.boxSizing = 'border-box';
 
   let target = sidebar;
   if (platform === 'gemini') {
+    const isRowFlex = (el) => {
+      const cs = window.getComputedStyle(el);
+      return (cs.display === 'flex' || cs.display === 'inline-flex') && cs.flexDirection === 'row';
+    };
+
     const candidates = Array.from(
-      sidebar.querySelectorAll('div[class*="overflow"], ul, nav, .overflow-container')
+      sidebar.querySelectorAll('.overflow-container, [class*="conversations"], [class*="chat-history"], div[class*="overflow"], nav, ul')
     ).filter((el) => {
       const rect = el.getBoundingClientRect();
-      return rect.width > 120 && rect.width <= 420;
+      return rect.width > 120 && rect.width <= 380 && !isRowFlex(el);
     });
     const scrollable = candidates.find((el) => {
       const cs = window.getComputedStyle(el);
-      return (cs.overflowY === 'auto' || cs.overflowY === 'scroll') && el.clientHeight > 120;
+      return (cs.overflowY === 'auto' || cs.overflowY === 'scroll') && el.clientHeight > 80;
     });
-    target = scrollable || candidates[0] || sidebar;
+    target = scrollable || candidates[0] || (!isRowFlex(sidebar) ? sidebar : null);
 
-    // Never widen an outer Gemini flex container on initial login load.
-    const targetRect = target.getBoundingClientRect();
-    if (targetRect.width <= 420) {
-      const targetStyle = window.getComputedStyle(target);
-      if (targetStyle.overflowY !== 'auto' && targetStyle.overflowY !== 'scroll') {
-        target.style.overflowY = 'auto';
-        target.style.overflowX = 'hidden';
-        target.style.minHeight = '0';
-      }
-      if (target.parentElement) {
-        const parentStyle = window.getComputedStyle(target.parentElement);
-        if (parentStyle.display.includes('flex') && target.style.maxHeight === '') {
-          target.style.flex = '0 1 auto';
-          target.style.minHeight = '0';
-        }
-      }
+    // If Gemini's sidebar is still a horizontal flex wrapper during initial login,
+    // wait to insert safely as a floating/vertical column inside `side-navigation-content`
+    // without touching Gemini's own flex properties.
+    if (!target) {
+      host.style.position = 'relative';
+      host.style.width = 'calc(100% - 16px)';
+      host.style.margin = '8px auto';
+      sidebar.appendChild(host);
+      return;
+    }
+
+    // Never mutate Gemini's parent flex or overflow styles — keeps sidebar width intact on first load.
+    if (window.getComputedStyle(target).display === 'flex' && window.getComputedStyle(target).flexDirection === 'row') {
+      target.parentElement?.insertBefore(host, target);
+      return;
     }
   }
 
