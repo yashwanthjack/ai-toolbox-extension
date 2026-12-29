@@ -1371,3 +1371,129 @@
   background: var(--at-border);
   margin: 4px 0;
 }
+
+/* ─── Side Drawer Account Pill & Pro Promo Card ────────────────────── */
+.at-drawer-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.at-drawer-acct {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px 2px 4px;
+  border-radius: 999px;
+  background: #2c2c28;
+  border: 1px solid #4a4a44;
+  color: #f3f1ec;
+  font-family: ui-monospace, 'SF Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.at-drawer-acct:hover {
+  border-color: #df7550;
+  background: #353530;
+}
+
+.at-drawer-acct-pro {
+  border-color: rgba(223, 117, 80, 0.7);
+  background: rgba(223, 117, 80, 0.14);
+  color: #df7550;
+}
+
+.at-drawer-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #df7550;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.at-drawer-acct-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 6px rgba(74, 222, 128, 0.65);
+}
+
+.at-drawer-promo {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(223, 117, 80, 0.35);
+  background: rgba(223, 117, 80, 0.08);
+}
+
+.at-drawer-promo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.at-drawer-promo-badge {
+  font-family: ui-monospace, 'SF Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #df7550;
+}
+
+.at-drawer-promo-price {
+  font-family: ui-monospace, 'SF Mono', monospace;
+  font-size: 9.5px;
+  color: #9e9b93;
+}
+
+.at-drawer-promo-copy {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #d6d3cb;
+}
+
+.at-drawer-promo-btn {
+  display: block;
+  margin-top: 10px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: #df7550;
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition: background 0.14s ease;
+}
+
+.at-drawer-promo-btn:hover {
+  background: #ea8460;
+}
+
+.at-drawer-promo-sub {
+  display: block;
+  margin-top: 7px;
+  font-size: 10px;
+  color: #9e9b93;
+  text-align: center;
+  text-decoration: none;
+}
+
+.at-drawer-promo-sub:hover {
+  color: #f3f1ec;
+  text-decoration: underline;
+}

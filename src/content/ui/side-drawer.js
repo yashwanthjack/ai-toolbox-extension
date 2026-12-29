@@ -169,19 +169,36 @@ export class SideDrawer {
 
     await initSearchIndex();
     const status = getIndexStatus();
-    const [folders, tags, allChats, prompts] = await Promise.all([
+    const [folders, tags, allChats, prompts, tier, accountEmail, accountName, authToken] = await Promise.all([
       getFolders('all'),
       getTags(),
       getAllChats('all'),
       getPrompts(),
+      getSetting('tier', 'free'),
+      getSetting('accountEmail', ''),
+      getSetting('accountName', ''),
+      getSetting('authToken', null),
     ]);
+
+    const isPro = tier === 'pro';
+    const isSignedIn = Boolean(authToken && accountEmail);
+    const initial = String(accountName || accountEmail || 'U').trim().charAt(0).toUpperCase();
+    const chatTotal = status.chatCount || allChats.length;
+
+    const accountPillHtml = isSignedIn
+      ? `<a href="https://westrel.tech/account" target="_blank" rel="noreferrer noopener" class="at-drawer-acct ${isPro ? 'at-drawer-acct-pro' : ''}" title="Signed in as ${this._esc(accountEmail)}">
+           <span class="at-drawer-avatar">${this._esc(initial)}</span>
+           <span class="at-drawer-acct-dot"></span>
+           <span>${isPro ? 'PRO ✦' : 'FREE'}</span>
+         </a>`
+      : `<a href="https://westrel.tech/account" target="_blank" rel="noreferrer noopener" class="at-drawer-acct" title="Sign in to sync your Westrel account">Sign in</a>`;
 
     const bodyHtml =
       this.activeTab === 'search'
         ? this._renderSearchTab(tags)
         : this.activeTab === 'organize'
           ? this._renderOrganizeTab(folders, tags, allChats)
-          : this._renderActionsTab(prompts);
+          : this._renderActionsTab(prompts, { isPro, isSignedIn, chatTotal });
 
     drawer.innerHTML = `
       <div class="at-drawer-header">
@@ -192,7 +209,10 @@ export class SideDrawer {
           </span>
           <span class="at-drawer-brand-text">CarryOn</span>
         </div>
-        <button type="button" class="at-drawer-close" id="at-drawer-close" title="Collapse drawer">›</button>
+        <div class="at-drawer-head-right">
+          ${accountPillHtml}
+          <button type="button" class="at-drawer-close" id="at-drawer-close" title="Collapse drawer">›</button>
+        </div>
       </div>
 
       <div class="at-drawer-tabs">
@@ -225,11 +245,28 @@ export class SideDrawer {
     }
   }
 
-  _renderActionsTab(prompts) {
+  _renderActionsTab(prompts, { isPro = false, isSignedIn = false, chatTotal = 0 } = {}) {
     const targets = ALL_PLATFORMS.filter((id) => id !== this.platform);
     const title = extractCurrentChatTitle();
     const adapter = getAdapterById(this.platform);
     const currentId = adapter.getCurrentChatId();
+
+    const promoHtml = !isPro
+      ? `
+      <div class="at-drawer-promo">
+        <div class="at-drawer-promo-head">
+          <span class="at-drawer-promo-badge">CARRYON PRO</span>
+          <span class="at-drawer-promo-price">From $8.99/mo</span>
+        </div>
+        <div class="at-drawer-promo-copy">
+          ${chatTotal > 0 ? `Search all <strong>${chatTotal.toLocaleString()}</strong> indexed chats, unlock unlimited AI switches &amp; ZIP/PDF backups.` : 'Unlock unlimited AI switches, full cross-AI search, folders, prompts &amp; ZIP backups.'}
+        </div>
+        <a href="https://westrel.tech/pricing" target="_blank" rel="noreferrer noopener" class="at-drawer-promo-btn">
+          Upgrade to Pro →
+        </a>
+        ${!isSignedIn ? `<a href="https://westrel.tech/account" target="_blank" rel="noreferrer noopener" class="at-drawer-promo-sub">Already paid? Verify Westrel account →</a>` : ''}
+      </div>`
+      : '';
 
     return `
       <div class="at-drawer-card">
@@ -269,6 +306,7 @@ export class SideDrawer {
         <div class="at-drawer-section-title">Prompt Snippets (${prompts.length})</div>
         <div class="at-drawer-card-sub">Type <kbd class="at-kbd">//</kbd> inside any chat box to insert saved prompts with <kbd class="at-kbd">{{variables}}</kbd>.</div>
       </div>
+      ${promoHtml}
     `;
   }
 
