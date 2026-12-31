@@ -47,16 +47,28 @@ function mountInlineSidebar(host, sidebar, platform) {
     };
 
     const candidates = Array.from(
-      sidebar.querySelectorAll('.overflow-container, [class*="conversations"], [class*="chat-history"], div[class*="overflow"], nav, ul')
+      sidebar.querySelectorAll(
+        '.overflow-container, [class*="conversations"], [class*="chat-history"], div[class*="overflow"], nav, ul'
+      )
     ).filter((el) => {
       const rect = el.getBoundingClientRect();
       return rect.width > 120 && rect.width <= 380 && !isRowFlex(el);
     });
-    const scrollable = candidates.find((el) => {
+    // Prefer an actually scrollable container first (so our widget scrolls WITH Gemini's chats
+    // instead of pinning above them and trapping the chat list below the fold).
+    const activelyScrollable = candidates.find((el) => {
+      const cs = window.getComputedStyle(el);
+      return (
+        (cs.overflowY === 'auto' || cs.overflowY === 'scroll') &&
+        el.clientHeight > 80 &&
+        el.scrollHeight > el.clientHeight + 4
+      );
+    });
+    const cssScrollable = candidates.find((el) => {
       const cs = window.getComputedStyle(el);
       return (cs.overflowY === 'auto' || cs.overflowY === 'scroll') && el.clientHeight > 80;
     });
-    target = scrollable || candidates[0] || (!isRowFlex(sidebar) ? sidebar : null);
+    target = activelyScrollable || cssScrollable || candidates[0] || (!isRowFlex(sidebar) ? sidebar : null);
 
     // If Gemini's sidebar is still a horizontal flex wrapper during initial login,
     // wait to insert safely as a floating/vertical column inside `side-navigation-content`
@@ -69,10 +81,19 @@ function mountInlineSidebar(host, sidebar, platform) {
       return;
     }
 
-    // Never mutate Gemini's parent flex or overflow styles — keeps sidebar width intact on first load.
-    if (window.getComputedStyle(target).display === 'flex' && window.getComputedStyle(target).flexDirection === 'row') {
+    // If target isn't scrollable yet (e.g. Gemini's updated layout with Notebooks),
+    // allow vertical scrolling so chats below our widget are never locked off-screen.
+    const targetStyle = window.getComputedStyle(target);
+    if (
+      targetStyle.display === 'flex' &&
+      targetStyle.flexDirection === 'row'
+    ) {
       target.parentElement?.insertBefore(host, target);
       return;
+    }
+    if (targetStyle.overflowY === 'hidden' || targetStyle.overflowY === 'clip') {
+      target.style.overflowY = 'auto';
+      target.style.minHeight = '0';
     }
   }
 

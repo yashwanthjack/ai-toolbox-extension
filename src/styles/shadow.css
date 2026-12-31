@@ -79,12 +79,15 @@
 .at-sidebar {
   width: calc(100% - 16px);
   max-width: calc(var(--at-sidebar-width) - 8px);
+  max-height: 240px;
   margin: 0 8px 10px;
   background: var(--at-bg-2);
   border: 1px solid var(--at-border);
   border-radius: 10px;
   padding: 6px 0 6px;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   position: relative;
   z-index: 20;
   pointer-events: auto;
